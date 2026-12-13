@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Engine | Moteur 3D Rust & wgpu | Pierre Lamare</title>
-    <meta name="description" content="AI Engine (en développement actif) : moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu pour être piloté par des agents IA — 162k LOC, 15 crates, rendu PBR, foules GPU 1M, physique Rapier déterministe, audio FLAC/Vorbis/MP3 maison et éditeur visuel.">
+    <meta name="description" content="AI Engine (en développement actif) : moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu pour être piloté par des agents IA — 410k lignes, 23 crates, 116 ADRs, rendu PBR avancé, foules et particules GPU 1M, physique Rapier déterministe, audio spatial maison, interface de jeu, VFX et éditeur visuel.">
 
     <!-- FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -241,7 +241,8 @@
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
         }
 
-        .aie-shot img {
+        .aie-shot img,
+        .aie-shot video {
             display: block;
             width: 100%;
             aspect-ratio: 16 / 9;
@@ -250,7 +251,8 @@
             transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .aie-shot:hover img {
+        .aie-shot:hover img,
+        .aie-shot:hover video {
             transform: scale(1.03);
         }
 
@@ -297,7 +299,8 @@
             display: flex;
         }
 
-        .aie-lightbox img {
+        .aie-lightbox img,
+        .aie-lightbox video {
             max-width: min(94vw, 1440px);
             max-height: 82vh;
             border: 1px solid var(--accent);
@@ -326,7 +329,7 @@
     </style>
 </head>
 
-<body style="--accent: #ff4d2e; --accent-2: #00e5ff; --hero-bg: url('../assets/ai_engine/editor_sky.png');">
+<body style="--accent: #ff4d2e; --accent-2: #00e5ff; --hero-bg: url('../assets/ai_engine/harbour_dusk.jpg');">
     <!-- FX LAYERS -->
     <div class="scanlines"></div>
     <div class="vignette"></div>
@@ -347,7 +350,7 @@
     <header class="project-hero">
         <div class="container">
             <div>
-                <span class="status-badge" data-i18n="aie-status-badge">EN DÉVELOPPEMENT ACTIF // v0.1</span>
+                <span class="status-badge" data-i18n="aie-status-badge">EN DÉVELOPPEMENT ACTIF // PHASE DE DURCISSEMENT</span>
                 <h1 class="glitch-text">AI ENGINE</h1>
                 <h2 class="subtitle" data-i18n="aie-subtitle">MOTEUR DE JEU 3D CONÇU POUR LES AGENTS IA // RUST 2024 · WGPU · SIMULATION DÉTERMINISTE</h2>
             </div>
@@ -358,15 +361,15 @@
                 </div>
                 <div class="stat-block">
                     <span class="stat-label" data-i18n="aie-stat-code">CODEBASE</span>
-                    <span class="stat-value">162K+ LOC</span>
+                    <span class="stat-value">410K+ LOC</span>
                 </div>
                 <div class="stat-block">
                     <span class="stat-label" data-i18n="aie-stat-arch">ARCHITECTURE</span>
-                    <span class="stat-value">15 CRATES</span>
+                    <span class="stat-value">23 CRATES</span>
                 </div>
                 <div class="stat-block">
                     <span class="stat-label" data-i18n="aie-stat-adrs">DÉCISIONS</span>
-                    <span class="stat-value">84 ADRs</span>
+                    <span class="stat-value">116 ADRs</span>
                 </div>
             </div>
         </div>
@@ -378,9 +381,9 @@
         <div class="aie-dev-banner">
             <span class="aie-dev-dot" aria-hidden="true"></span>
             <div>
-                <strong data-i18n="aie-dev-title">PROJET EN DÉVELOPPEMENT ACTIF — DÉV QUOTIDIEN (213 COMMITS · 84 ADRs)</strong>
+                <strong data-i18n="aie-dev-title">PROJET EN DÉVELOPPEMENT ACTIF — 600 COMMITS · 116 ADRs · 84 SCÉNARIOS DE PERF</strong>
                 <p data-i18n="aie-dev-desc">
-                    AI Engine est mon moteur 3D nouvelle génération actuellement en cours de construction en Rust 2024 et wgpu (il succède à mon premier moteur 2D C++ Bix Engine). Les socles rendu PBR, animation GPU, physique déterministe, éditeur visuel et moteur audio maison avec codecs FLAC/Vorbis/MP3 sont déjà opérationnels et benchmarkés, et de nouveaux lots sont livrés chaque semaine.
+                    AI Engine est mon moteur 3D nouvelle génération, construit en Rust 2024 et wgpu (il succède à mon premier moteur 2D C++ Bix Engine). En trois semaines il est passé de 15 à 23 crates : interface de jeu, VFX et fluides, génération de maillages et de textures, terrain, audio spatial, réseau et voix. Depuis le 9 décembre, il est en <strong>phase de durcissement</strong> : nouvelles fonctionnalités gelées, et chaque système est mené, un par un, jusqu'à un niveau de maturité calculé (capacités prouvées, coutures testées, zéro bug bloquant, budgets de perf tenus) avant de passer au suivant.
                 </p>
             </div>
         </div>
@@ -401,7 +404,7 @@
                 <div class="sys-card">
                     <span class="sys-tag">CLI-FIRST // CONTRATS IA</span>
                     <h4 data-i18n="aie-pil1-t">PILOTABLE &amp; VÉRIFIABLE PAR AGENT</h4>
-                    <p data-i18n="aie-pil1-d"><code>aie schema</code>, <code>aie validate</code>, <code>aie sim --watch/--events/--why</code>, <code>aie ask</code> (dialogue avec l'éditeur ouvert), <code>aie diff</code>, <code>aie anim check</code>, <code>aie render</code>, <code>aie bench</code> et <code>aie audio analyze</code>. Zéro panique sur entrée utilisateur : chaque anomalie est un <code>Diagnostic</code> typé.</p>
+                    <p data-i18n="aie-pil1-d"><code>aie schema</code>, <code>aie validate</code>, <code>aie sim --watch/--events/--why</code>, <code>aie ask</code> (dialogue avec l'éditeur ouvert), <code>aie test</code>, <code>aie anim check</code>, <code>aie ui check</code>, <code>aie mesh audit</code>, <code>aie vfx bake</code>, <code>aie terrain gen</code>, <code>aie render</code> et <code>aie bench</code>. Zéro panique sur entrée utilisateur : chaque anomalie est un <code>Diagnostic</code> typé avec code stable, chemin de la valeur fautive et indication de correction.</p>
                 </div>
                 <div class="sys-card">
                     <span class="sys-tag">DÉTERMINISME // XXH3</span>
@@ -411,54 +414,54 @@
                 <div class="sys-card">
                     <span class="sys-tag">ÉDITEUR // HOT-RELOAD</span>
                     <h4 data-i18n="aie-pil3-t">FICHIERS COMME SOURCE DE VÉRITÉ</h4>
-                    <p data-i18n="aie-pil3-d"><code>aie-editor</code> (<code>eframe</code> / <code>wgpu</code>) surveille le disque en continu (scène &lt; 500 ms, assets &lt; 1 s, partie en cours incluse), gère 200 niveaux d'undo/redo, le découpage 3D de meshes et l'automatisation scriptée (<code>--do</code>, <code>--screenshot</code>).</p>
+                    <p data-i18n="aie-pil3-d"><code>aie-editor</code> (<code>eframe</code> / <code>wgpu</code>), refait en architecture modulaire : docking maison, design system, palette de commandes <code>Ctrl+K</code>, ateliers Mesh, Matériaux, VFX et Animation. Il surveille le disque en continu (scène &lt; 500 ms, assets &lt; 1 s, partie en cours incluse) et s'automatise par script (<code>--do</code>, <code>--screenshot</code>).</p>
                 </div>
             </div>
         </section>
 
         <!-- 02. LIVE DEMO VIDEO & REAL-TIME GIFS -->
         <section class="project-section">
-            <span class="module-badge">02 // DÉMO VIDÉO &amp; CLIPS TEMPS RÉEL (VULKAN)</span>
+            <span class="module-badge">02 // SHOWREEL &amp; CLIPS (VULKAN)</span>
             <h3 class="section-title" data-i18n="aie-reel-title">LE MOTEUR EN ACTION</h3>
             <p class="lead" data-i18n="aie-reel-lead">
-                Séquences générées directement par le moteur via <code>aie render</code> sur Vulkan — aucune maquette, chaque frame provient du renderer <code>wgpu</code> et de la simulation déterministe réelle.
+                Chaque image est rendue sans fenêtre par <code>aie render</code> (Vulkan, 1280×720) à partir de la simulation déterministe, rejouée au tick près : les systèmes dans leurs scènes de test (animation, physique, destruction, VFX, eau) et les visites caméra scriptées des vitrines (<code>*.timeline.json</code>). Aucune maquette ni retouche.
             </p>
             <div class="aie-video-frame">
-                <video controls autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/editor_sky.png">
+                <video controls autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/harbour_dusk.jpg">
                     <source src="assets/ai_engine/ai_engine_showcase.mp4" type="video/mp4">
                 </video>
                 <div class="aie-video-bar">
-                    <span class="aie-live-pill">SHOWREEL VULKAN // AI ENGINE v0.1</span>
-                    <span data-i18n="aie-reel-caption">Destruction &amp; tissus · Foule animée GPU · Corps déformables &amp; câbles · Fracture Voronoï déterministe</span>
+                    <span class="aie-live-pill">SHOWREEL VULKAN // AI ENGINE · DÉC. 2026</span>
+                    <span data-i18n="aie-reel-caption">Port · Animation · Physique · Cathédrale · Destruction &amp; tissus · VFX · Eau · Démolition · Heure bleue</span>
                 </div>
             </div>
             <div class="aie-gif-grid">
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/destruction_cloth.gif" alt="AI Engine — Destruction fracturée, particules de débris et bannières de tissu" loading="lazy">
+                    <video src="assets/ai_engine/clip_physics.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/clip_physics.jpg" aria-label="AI Engine — Terrain de jeu physique : rampe, billes, pyramide et piles de caisses"></video>
                     <figcaption>
-                        <strong data-i18n="aie-gif1-t">01 // DESTRUCTION, PARTICULES &amp; TISSUS</strong>
-                        <span data-i18n="aie-gif1-d">Deux boulets pulvérisent des murs en pierre et en brique avec nuage de débris pendant que 5 bannières de tissu ondulent au vent.</span>
+                        <strong data-i18n="aie-gif1-t">01 // PHYSIQUE — CORPS RIGIDES</strong>
+                        <span data-i18n="aie-gif1-d">Le terrain de jeu physique : un boulet traverse une pyramide de caisses, des billes dévalent une rampe, une pile s'écroule. Rapier à pas fixe, rejouable au bit près.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/animation_crowd.gif" alt="AI Engine — Animation de personnages et foule GPU massive" loading="lazy">
+                    <video src="assets/ai_engine/clip_animation.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/clip_animation.jpg" aria-label="AI Engine — Personnages animés devant une foule GPU"></video>
                     <figcaption>
-                        <strong data-i18n="aie-gif2-t">02 // ANIMATION AAA &amp; FOULE GPU</strong>
-                        <span data-i18n="aie-gif2-d">Personnages au premier plan (graphes d'états, IK, escaliers) devant une foule animée sur GPU jusqu'à l'horizon.</span>
+                        <strong data-i18n="aie-gif2-t">02 // ANIMATION — PERSONNAGES &amp; FOULE</strong>
+                        <span data-i18n="aie-gif2-d">Personnages au premier plan pilotés par graphes d'états, devant une foule animée sur GPU jusqu'à l'horizon.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/deformables.gif" alt="AI Engine — Drapeaux, câble pendulaire et corps mous" loading="lazy">
+                    <video src="assets/ai_engine/clip_vfx.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/clip_vfx.jpg" aria-label="AI Engine — Effets VFX : feu, étincelles, fumée, fontaine et plasma"></video>
                     <figcaption>
-                        <strong data-i18n="aie-gif3-t">03 // CORPS MOUS, DRAPEAUX &amp; CÂBLES</strong>
-                        <span data-i18n="aie-gif3-d">Drapeaux simulés au vent, pendule à câble flexible avec sphère métallique et corps déformables élastiques.</span>
+                        <strong data-i18n="aie-gif3-t">03 // VFX — PARTICULES &amp; FLUIDES</strong>
+                        <span data-i18n="aie-gif3-d">Feu, étincelles, fumée, fontaine et plasma décrits en <code>*.vfx.json</code> et simulés sur GPU, avec décalques au sol.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/demolition_wall.gif" alt="AI Engine — Percée balistique et fracture Voronoï" loading="lazy">
+                    <video src="assets/ai_engine/clip_destruction.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/clip_destruction.jpg" aria-label="AI Engine — Boulets, murs fracturés et drapeaux au vent"></video>
                     <figcaption>
-                        <strong data-i18n="aie-gif4-t">04 // FRACTURE VORONOÏ DÉTERMINISTE</strong>
-                        <span data-i18n="aie-gif4-d">Impact balistique creusant un mur pré-fracturé avec projection d'éclats rejouable au bit près sur snapshot.</span>
+                        <strong data-i18n="aie-gif4-t">04 // DESTRUCTION &amp; TISSUS</strong>
+                        <span data-i18n="aie-gif4-d">Deux boulets pulvérisent des murs de pierre et de brique pendant que cinq drapeaux ondulent au vent : fragments et tissus simulés sur GPU.</span>
                     </figcaption>
                 </figure>
             </div>
@@ -466,42 +469,54 @@
 
         <!-- 03. MEASURED BENCHMARKS -->
         <section class="project-section">
-            <span class="module-badge">03 // BENCHMARKS MESURÉS (RTX 4060 LAPTOP · VULKAN)</span>
+            <span class="module-badge">03 // BENCHMARKS MESURÉS (RTX 4060 LAPTOP · VULKAN · 1080P)</span>
             <h3 class="section-title" data-i18n="aie-bench-title">PERFORMANCES RÉELLES SUIVIES EN CI</h3>
             <p class="lead" data-i18n="aie-bench-lead">
-                Chaque jalon est mesuré automatiquement par <code>node tools/perf.mjs</code> sur plus de 40 scénarios de stress
-                (<code>tools/perf-baseline.json</code>) avec détection de régression sur le temps de tick CPU, le temps de frame GPU et l'empreinte d'état.
+                Cible : <strong>120 FPS en 1080p (8,33 ms par image)</strong> sur un PC portable RTX 4060. <code>node tools/perf.mjs</code>
+                mesure <strong>84 scénarios de stress</strong> (p50, p95, 1 % low, mémoire, empreinte d'état) avec détection de régression,
+                et chaque système a des budgets absolus vérifiés au dernier relevé commité. Les temps ci-dessous sont des
+                <strong>images complètes</strong> : occlusion ambiante, réflexions écran, TAA, bloom et tonemap compris.
             </p>
             <div class="aie-bench-grid">
                 <div class="aie-bench-tile">
                     <span class="aie-bench-scenario">statues-1m</span>
-                    <span class="aie-bench-val">0.94 ms</span>
+                    <span class="aie-bench-val">1.90 ms</span>
                     <span class="aie-bench-desc" data-i18n="aie-b1">1 million d'instances statiques avec culling GPU et LODs.</span>
                 </div>
                 <div class="aie-bench-tile">
                     <span class="aie-bench-scenario">anim-1m-crowd</span>
-                    <span class="aie-bench-val">9.23 ms</span>
-                    <span class="aie-bench-desc" data-i18n="aie-b2">1 million de personnages en foule animée sur GPU (50k en 3.23 ms).</span>
+                    <span class="aie-bench-val">4.76 ms</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b2">1 million de personnages animés sur GPU, ombres comprises (50k en 2.29 ms).</span>
+                </div>
+                <div class="aie-bench-tile">
+                    <span class="aie-bench-scenario">vfx-1m</span>
+                    <span class="aie-bench-val">4.80 ms</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b7">1 million de particules simulées et dessinées sur GPU (100k en 1.36 ms).</span>
                 </div>
                 <div class="aie-bench-tile">
                     <span class="aie-bench-scenario">lights-10k</span>
-                    <span class="aie-bench-val">1.61 ms</span>
+                    <span class="aie-bench-val">2.63 ms</span>
                     <span class="aie-bench-desc" data-i18n="aie-b3">10 000 lumières dynamiques en grappes sur 20 002 entités.</span>
                 </div>
                 <div class="aie-bench-tile">
                     <span class="aie-bench-scenario">city-shadows</span>
-                    <span class="aie-bench-val">4.07 ms</span>
-                    <span class="aie-bench-desc" data-i18n="aie-b4">26 627 entités avec ombres en cascades (CSM) et occlusion GPU.</span>
+                    <span class="aie-bench-val">3.10 ms</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b4">26 627 entités avec ombres en cascades et occlusion GPU (1 % low : 209 FPS).</span>
+                </div>
+                <div class="aie-bench-tile">
+                    <span class="aie-bench-scenario">vitrine-cathedral</span>
+                    <span class="aie-bench-val">3.36 ms</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b8">Scène vitrine complète : brouillard volumétrique, lumière à travers les vitraux, particules.</span>
                 </div>
                 <div class="aie-bench-tile">
                     <span class="aie-bench-scenario">crowd-10k</span>
-                    <span class="aie-bench-val">82.9 µs</span>
-                    <span class="aie-bench-desc" data-i18n="aie-b5">Tick CPU déterministe pour 10 002 entités (frame GPU 0.84 ms).</span>
+                    <span class="aie-bench-val">92 µs</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b5">Tick CPU déterministe pour 10 002 entités (sauvegarde de l'état en 8.8 ms).</span>
                 </div>
                 <div class="aie-bench-tile">
-                    <span class="aie-bench-scenario">audio-streams-32</span>
-                    <span class="aie-bench-val">1.4 µs</span>
-                    <span class="aie-bench-desc" data-i18n="aie-b6">32 flux audio Vorbis/FLAC/MP3 lus en streaming depuis le disque.</span>
+                    <span class="aie-bench-scenario">ui-10k</span>
+                    <span class="aie-bench-val">2.80 ms</span>
+                    <span class="aie-bench-desc" data-i18n="aie-b6">10 000 widgets d'interface restylés, mis en page et dessinés chaque image.</span>
                 </div>
             </div>
         </section>
@@ -510,7 +525,7 @@
         <section class="feature-row project-section">
             <div class="feature-text">
                 <span class="module-badge">04 // ARCHITECTURE MODULAIRE</span>
-                <h3 class="section-title" data-i18n="aie-arch-title">15 CRATES EN 6 COUCHES ACYCLIQUES</h3>
+                <h3 class="section-title" data-i18n="aie-arch-title">23 CRATES EN 7 COUCHES ACYCLIQUES</h3>
                 <p class="lead" data-i18n="aie-arch-lead">
                     Chaque crate déclare sa couche dans son <code>Cargo.toml</code> : une crate ne peut dépendre que de couches
                     strictement inférieures (vérifié automatiquement par <code>tools/code-map.mjs --check</code>). La simulation
@@ -528,32 +543,37 @@
                         <tr>
                             <td>L0</td>
                             <td><code>aie_core</code></td>
-                            <td data-i18n="aie-l0">Maths (glam), <code>Diagnostic</code>, JSON strict, <code>FrameData</code>, maillages &amp; <code>mesh_split</code></td>
+                            <td data-i18n="aie-l0">Maths (glam), <code>Diagnostic</code>, JSON strict, <code>FrameData</code>, journal, maillages &amp; <code>mesh_split</code></td>
                         </tr>
                         <tr>
                             <td>L1</td>
-                            <td><code>aie_scene</code> · <code>aie_render</code> · <code>aie_physics</code> · <code>aie_animation</code> · <code>aie_audio</code></td>
-                            <td data-i18n="aie-l1">Schémas de scène, renderer <code>wgpu</code>, physique Rapier, animation GPU et audio bit-exact</td>
+                            <td><code>aie_scene</code> · <code>aie_render</code> · <code>aie_physics</code> · <code>aie_animation</code> · <code>aie_audio</code> · <code>aie_vfx</code> · <code>aie_terrain</code> · <code>aie_text</code> · <code>aie_net</code> · <code>aie_meshgen</code> · <code>aie_texgen</code></td>
+                            <td data-i18n="aie-l1">Blocs indépendants : scène, renderer <code>wgpu</code>, physique, animation, audio, VFX, terrain, texte, réseau et génération de maillages et de textures</td>
                         </tr>
                         <tr>
                             <td>L2</td>
-                            <td><code>aie_world</code> · <code>aie_assets</code></td>
-                            <td data-i18n="aie-l2">Monde ECS <code>hecs</code> déterministe, cache disque (<code>.aiem</code> / KTX2 / BCn) &amp; import glTF/FBX</td>
+                            <td><code>aie_world</code> · <code>aie_assets</code> · <code>aie_voice</code></td>
+                            <td data-i18n="aie-l2">Monde ECS <code>hecs</code> déterministe, projets &amp; cache d'assets (glTF/FBX, KTX2/BCn), chat vocal</td>
                         </tr>
                         <tr>
                             <td>L3</td>
-                            <td><code>aie_test</code> · <code>aie_script</code> · <code>aie_input</code></td>
-                            <td data-i18n="aie-l3">Tests déclaratifs <code>*.test.json</code>, scripting Luau (<code>mlua</code>) et entrées rebindables (<code>gilrs</code>)</td>
+                            <td><code>aie_script</code> · <code>aie_input</code> · <code>aie_ui</code></td>
+                            <td data-i18n="aie-l3">Scripting Luau (<code>mlua</code>), entrées rebindables (<code>gilrs</code>) et interfaces de jeu</td>
                         </tr>
                         <tr>
                             <td>L4</td>
-                            <td><code>aie_cli</code> · <code>aie_editor</code> · <code>aie_runtime</code></td>
-                            <td data-i18n="aie-l4">Trois clients des mêmes crates : CLI <code>aie</code>, éditeur visuel et runtime <code>aie-play</code></td>
+                            <td><code>aie_test</code> · <code>aie_runtime</code></td>
+                            <td data-i18n="aie-l4">Tests déclaratifs <code>*.test.json</code> (scène et interface) et runtime <code>aie-play</code></td>
                         </tr>
                         <tr>
                             <td>L5</td>
+                            <td><code>aie_cli</code> · <code>aie_editor</code></td>
+                            <td data-i18n="aie-l5">Les applications : CLI <code>aie</code> et éditeur visuel, clients des mêmes crates et des mêmes fichiers</td>
+                        </tr>
+                        <tr>
+                            <td>L6</td>
                             <td><code>aie_game</code></td>
-                            <td data-i18n="aie-l5">Point d'entrée d'un jeu combinant ses propres systèmes Rust natifs aux blocs du moteur</td>
+                            <td data-i18n="aie-l6">Point d'entrée d'un jeu combinant ses propres systèmes Rust natifs aux blocs du moteur</td>
                         </tr>
                     </tbody>
                 </table>
@@ -573,10 +593,14 @@
         ▼ extract_frame_blended() ──▶ <span class="c-accent-2">FrameData</span>
         │
 <span class="c-ok">// PIPELINE GPU (aie_render · wgpu 30 · WGSL)</span>
-  env/IBL ─▶ GPU skinning ─▶ cull &amp; occlusion
-  ─▶ CSM shadows ─▶ clustered lights (10k)
-  ─▶ HDR PBR ─▶ sorted transparency ─▶ sky
-  ─▶ TAA/TAAU ─▶ auto-exposure ─▶ bloom ─▶ tonemap</pre>
+  GPU skinning ─▶ cull &amp; Hi-Z occlusion ─▶ VFX sim
+  ─▶ CSM &amp; cloud shadows ─▶ clustered lights (10k)
+  ─▶ prepass ─▶ SSAO ─▶ contact shadows ─▶ SSR
+  ─▶ env/IBL ─▶ reflection probes ─▶ irradiance volumes
+  ─▶ volumetric fog ─▶ HDR PBR ─▶ water ─▶ transparency
+  ─▶ sky &amp; clouds ─▶ fluids &amp; particles ─▶ TAA/TAAU
+  ─▶ DOF ─▶ motion blur ─▶ exposure ─▶ bloom
+  ─▶ lens flare ─▶ tonemap ─▶ outline ─▶ UI</pre>
             </div>
         </section>
 
@@ -587,33 +611,48 @@
             <div class="card-grid">
                 <div class="sys-card">
                     <span class="sys-tag">aie_render // WGPU + WGSL</span>
-                    <h4 data-i18n="aie-s1-t">RENDU PBR &amp; PIPELINE GPU MODERNE</h4>
-                    <p data-i18n="aie-s1-d">PBR HDR, ombres en cascades (CSM), éclairage en grappes jusqu'à 10 000 lumières dynamiques, ciel atmosphérique &amp; cartes EXR/HDR, transparence triée, TAA et mise à l'échelle temporelle (TAAU), auto-exposition, bloom, tonemap, culling + occlusion GPU et LODs <code>meshoptimizer</code>.</p>
+                    <h4 data-i18n="aie-s1-t">RENDU PBR AVANCÉ &amp; PIPELINE GPU</h4>
+                    <p data-i18n="aie-s1-d">PBR HDR avec matériaux AAA (vernis, anisotropie, transmission, subsurface, relief parallaxe), ombres en cascades et de contact, 10 000 lumières en grappes avec profils IES, occlusion ambiante, réflexions écran, sondes de réflexion, brouillard volumétrique, nuages, surface d'eau, profondeur de champ, flou de mouvement, TAA/TAAU, culling + occlusion GPU, profils de qualité et vues multiples.</p>
                 </div>
                 <div class="sys-card">
                     <span class="sys-tag">aie_animation</span>
                     <h4 data-i18n="aie-s2-t">ANIMATION AAA &amp; FOULES SUR GPU</h4>
-                    <p data-i18n="aie-s2-d">Graphes d'états, mélanges 1D et 2D, couches et masques, montages, IK &amp; pieds plantés, reciblage entre squelettes, morph targets, os à ressort (<em>spring bones</em>), ragdolls, motion matching, hot-reload d'animations et foules jusqu'à 1M d'agents sur GPU.</p>
+                    <p data-i18n="aie-s2-d">Graphes d'états, mélanges 1D et 2D, couches et masques, montages avec sections et root motion, IK &amp; pieds plantés, locomotion sans glissement, pose warping, reciblage, morph targets, os à ressort, ragdolls, motion matching et foules jusqu'à 1M d'agents sur GPU avec imposteurs.</p>
                 </div>
                 <div class="sys-card">
                     <span class="sys-tag">aie_physics // RAPIER3D</span>
                     <h4 data-i18n="aie-s3-t">PHYSIQUE, DÉFORMABLES &amp; DESTRUCTION</h4>
-                    <p data-i18n="aie-s3-d">Corps rigides parallèles à déterminisme renforcé, contrôleur de personnage, véhicules, volumes de force et d'eau, corps déformables (tissus, corps mous, câbles), et système de destruction dont les fragments sont rejoués à l'identique sur reprise d'instantané.</p>
+                    <p data-i18n="aie-s3-d">Corps rigides parallèles à déterminisme renforcé, articulations, contrôleur de personnage robuste, véhicules, volumes de force et d'eau, corps déformables (tissus, corps mous, câbles), physique visuelle sur GPU et destruction dont les fragments sont rejoués à l'identique sur reprise d'instantané.</p>
                 </div>
                 <div class="sys-card">
                     <span class="sys-tag">aie_audio // ADR 0077</span>
-                    <h4 data-i18n="aie-s4-t">AUDIO BIT-EXACT &amp; CODECS MAISON</h4>
-                    <p data-i18n="aie-s4-d">Décodeurs <strong>FLAC, Vorbis et MP3 écrits maison en Rust pur</strong>, streaming disque ou mémoire, cache PCM16/ADPCM, mixeur sans état (reprise d'instantané égale au bit au mix continu), sortie carte son lock-free (<code>rtrb</code> + <code>cpal</code>) avec marge adaptative et vérification hors ligne (<code>aie audio analyze</code>).</p>
+                    <h4 data-i18n="aie-s4-t">AUDIO SPATIAL &amp; CODECS MAISON</h4>
+                    <p data-i18n="aie-s4-d">Décodeurs <strong>FLAC, Vorbis et MP3 écrits maison en Rust pur</strong>, mixeur en blocs bit-exact, spatialisation HRTF et ambisonie, bus et effets, audio HDR, occlusion par murs, pièces et portails, sons générés (<code>*.synth.json</code>), musique interactive, dialogues et sous-titres.</p>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">aie_assets // MESH SPLIT</span>
-                    <h4 data-i18n="aie-s5-t">PIPELINE 3D, CACHE &amp; DÉCOUPAGE DE MESH</h4>
-                    <p data-i18n="aie-s5-d">Import glTF 2.0, OBJ et FBX (squelettes, skins, morphs, PBR), PNG/JPEG/TIFF/TGA/HDR/EXR/KTX2, compression BCn (<code>intel_tex_2</code>), cache binaire <code>.aiem</code>, plus un outil de <strong>découpage de mesh 3D</strong> (<code>aie_core::mesh_split</code> + encodeur GLB 2.0 + aperçu 3D dans l'éditeur).</p>
+                    <span class="sys-tag">aie_ui · aie_text</span>
+                    <h4 data-i18n="aie-s5-t">INTERFACE DE JEU EN FICHIERS</h4>
+                    <p data-i18n="aie-s5-d">HUD et menus décrits en JSON avec styles à la CSS, widgets, animations, navigation clavier/manette, touches réassignables depuis un écran, localisation (genre, nombres, changement de langue en jeu), écrans posés dans le monde 3D, et vérification sans fenêtre par <code>aie ui check</code>.</p>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">aie_script // QUALITÉ CI</span>
-                    <h4 data-i18n="aie-s6-t">LUAU, OUTILS IA &amp; DISCIPLINE D'INGÉNIERIE</h4>
-                    <p data-i18n="aie-s6-d">Scripts Luau (<code>mlua</code>) pour la logique de gameplay et systèmes Rust natifs pour le code critique. 84 ADRs documentés, <code>unsafe</code> non documentés interdits au compilateur, journal unifié (ADR 0076) et suite d'outillage (<code>check.mjs</code>, <code>stress.mjs</code>, <code>couverture-rejeu.mjs</code>).</p>
+                    <span class="sys-tag">aie_vfx</span>
+                    <h4 data-i18n="aie-s6-t">PARTICULES, FLUIDES &amp; DÉCALQUES</h4>
+                    <p data-i18n="aie-s6-d">Émetteurs CPU déterministes ou GPU (tri bitonique en mémoire partagée, jusqu'à 1M de particules), fluides 2D et 3D pour le feu et la fumée, cuisson de flipbooks par <code>aie vfx bake</code> et décalques posés dans la scène.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">aie_meshgen · aie_texgen</span>
+                    <h4 data-i18n="aie-s7-t">GÉNÉRATION DE MAILLAGES &amp; TEXTURES POUR L'IA</h4>
+                    <p data-i18n="aie-s7-d">Un agent décrit un objet dans un <code>*.mesh.json</code> : modélisation paramétrique (extrusion, révolution, loft, modificateurs) ou SDF maillé par Dual Contouring, puis réparation, décimation, dépliage UV, cuisson haute → basse résolution et audit (<code>aie mesh audit</code>). Textures PBR procédurales par graphes <code>*.tex.json</code>.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">aie_world // GAMEPLAY</span>
+                    <h4 data-i18n="aie-s8-t">PLOMBERIE DE JEU DÉTERMINISTE</h4>
+                    <p data-i18n="aie-s8-d">Prefabs, RNG, temps, timers, événements et tags déterministes, caméra virtuelle et contrôleur de personnage, cycle de jeu et sauvegardes, séquences (timelines) pour le level design, terrain en tuiles 16 bits avec pinceaux et génération par bruit fractal érodé.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">plan.mjs // QUALITÉ</span>
+                    <h4 data-i18n="aie-s9-t">MATURITÉ CALCULÉE, JAMAIS DÉCLARÉE</h4>
+                    <p data-i18n="aie-s9-d">116 ADRs documentés. Les 23 crates sont réparties en 7 systèmes, chacun avec sa fiche (capacités, coutures, bugs, budgets) ; <code>plan.mjs</code> en calcule le niveau de L0 à L4. <code>unsafe</code> non documentés refusés, chasse au code mort et aux doublons, et inventaire de chaque système face à Unreal 5 et Unity 6.</p>
                 </div>
             </div>
         </section>
@@ -625,45 +664,80 @@
             <p class="lead" data-i18n="aie-gal-desc">Captures issues directement d'<code>aie-editor</code> et du renderer <code>wgpu</code> sur Vulkan. Cliquez pour agrandir.</p>
             <div class="aie-gallery">
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/editor_sky.png" alt="aie-editor — PBR, ciel atmosphérique et matériaux métalliques" loading="lazy">
+                    <img src="assets/ai_engine/vitrine_cathedral.jpg" alt="AI Engine — Cathédrale : brouillard volumétrique et lumière à travers les vitraux" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap1-t">01 // AIE-EDITOR — PBR &amp; CIEL ATMOSPHÉRIQUE</strong>
-                        <span data-i18n="aie-cap1-d">Matériaux PBR (craie, miroir, or), ombres en cascades, hiérarchie, inspecteur de scène et navigateur d'assets.</span>
+                        <strong data-i18n="aie-cap8-t">VITRINE // CATHÉDRALE</strong>
+                        <span data-i18n="aie-cap8-d">Rayons de lumière dans le brouillard volumétrique, vitraux projetés au sol, particules de poussière ; 3.36 ms par image.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/editor_model.png" alt="aie-editor — Modèle glTF et gizmos 3D" loading="lazy">
+                    <img src="assets/ai_engine/vitrine_harbour.jpg" alt="AI Engine — Port au crépuscule : eau, galion et façades" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap2-t">02 // IMPORT GLTF, GIZMOS &amp; HOT-RELOAD</strong>
-                        <span data-i18n="aie-cap2-d">Manipulation directe des entités, modèles instanciables (<code>aie.spawn</code>), onglet Problèmes et rechargement disque en temps réel.</span>
+                        <strong data-i18n="aie-cap9-t">VITRINE // PORT AU CRÉPUSCULE</strong>
+                        <span data-i18n="aie-cap9-d">Surface d'eau animée avec reflets, nuages, galion et quai éclairé, assemblés à partir d'assets CC0.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/crowd_play.png" alt="AI Engine — Foule massive animée sur GPU" loading="lazy">
+                    <img src="assets/ai_engine/vitrine_demolition.jpg" alt="AI Engine — Effondrement sur le chantier de démolition" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap3-t">03 // FOULE ANIMÉE SUR GPU</strong>
-                        <span data-i18n="aie-cap3-d">Rendu de masse avec skinning GPU, ombres portées et culling matériel — jusqu'à 1 million de personnages mesurés à 9.23 ms.</span>
+                        <strong data-i18n="aie-cap10-t">VITRINE // DÉMOLITION</strong>
+                        <span data-i18n="aie-cap10-d">Boulet de grue, mur qui s'effondre, nuage de poussière traversé par le soleil et débris simulés.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/lights_10k.png" alt="AI Engine — 10 000 lumières dynamiques en grappes" loading="lazy">
+                    <img src="assets/ai_engine/water_surface.jpg" alt="AI Engine — Surface d'eau et objets flottants" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap4-t">04 // 10 000 LUMIÈRES DYNAMIQUES (CLUSTERED)</strong>
-                        <span data-i18n="aie-cap4-d">Éclairage par grappes adaptatives sur 20 002 entités en 1.61 ms sur RTX 4060 Laptop (Vulkan).</span>
+                        <strong data-i18n="aie-cap11-t">EAU // REMOUS &amp; FLOTTAISON</strong>
+                        <span data-i18n="aie-cap11-d">Surface d'eau à pas fixe : vagues, écume autour des objets qui flottent, reflet du soleil.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/editor_deformables.png" alt="aie-editor — Corps mous, tissus et câbles" loading="lazy">
+                    <img src="assets/ai_engine/probes_reflections.jpg" alt="AI Engine — Réflexions par sondes : sphères miroir et or dans une pièce" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap5-t">05 // CORPS DÉFORMABLES, TISSUS &amp; CÂBLES</strong>
-                        <span data-i18n="aie-cap5-d">Drapeau soumis au vent, câbles, balle et cube mous simulés en temps réel dans <code>aie-editor</code>.</span>
+                        <strong data-i18n="aie-cap6-t">RENDU // RÉFLEXIONS PAR SONDES</strong>
+                        <span data-i18n="aie-cap6-d">Sondes de réflexion : le miroir et l'or reflètent la pièce, la lumière de la fenêtre se reflète sur le sol vernis.</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
-                    <img src="assets/ai_engine/editor_transparency.png" alt="aie-editor — Alpha cutout et transparence triée" loading="lazy">
+                    <img src="assets/ai_engine/ui_world_panel.jpg" alt="AI Engine — Écran d'interface posé dans le monde 3D" loading="lazy">
                     <figcaption>
-                        <strong data-i18n="aie-cap6-t">06 // TRANSPARENCE TRIÉE &amp; OMBRES ALPHA-CUTOUT</strong>
-                        <span data-i18n="aie-cap6-d">Grille à ombre découpée et plans de verre colorés triés en profondeur autour d'une sphère PBR.</span>
+                        <strong data-i18n="aie-cap13-t">INTERFACE // ÉCRANS DANS LE MONDE</strong>
+                        <span data-i18n="aie-cap13-d">Un écran d'interface (<code>*.ui.json</code>) posé dans la scène : caché par ce qui passe devant, joué au pointeur, à côté d'une affiche éclairée par la scène.</span>
+                    </figcaption>
+                </figure>
+                <figure class="aie-shot">
+                    <img src="assets/ai_engine/editor_modular.jpg" alt="aie-editor — L'éditeur modulaire sur la vitrine du port" loading="lazy">
+                    <figcaption>
+                        <strong data-i18n="aie-cap1-t">AIE-EDITOR // L'ÉDITEUR MODULAIRE</strong>
+                        <span data-i18n="aie-cap1-d">Le port ouvert dans l'éditeur refait : panneaux ancrables, hiérarchie en dossiers, détails par composant (transformation, corps rigide, collision…), gizmo et compteurs de rendu en direct.</span>
+                    </figcaption>
+                </figure>
+                <figure class="aie-shot">
+                    <img src="assets/ai_engine/editor_mesh_atelier.jpg" alt="aie-editor — Atelier Mesh : maillages générés et audit qualité" loading="lazy">
+                    <figcaption>
+                        <strong data-i18n="aie-cap5-t">AIE-EDITOR // ATELIER MESH</strong>
+                        <span data-i18n="aie-cap5-d">Maillages générés (<code>*.mesh.json</code>, crate <code>aie_meshgen</code>) : graine, paramètres, audit qualité (triangles, sommets, étanchéité) et export <code>.glb</code> ; ici l'astéroïde et l'intercepteur.</span>
+                    </figcaption>
+                </figure>
+                <figure class="aie-shot">
+                    <img src="assets/ai_engine/editor_vfx_atelier.jpg" alt="aie-editor — Atelier VFX et fluides" loading="lazy">
+                    <figcaption>
+                        <strong data-i18n="aie-cap2-t">AIE-EDITOR // ATELIER VFX &amp; FLUIDES</strong>
+                        <span data-i18n="aie-cap2-d">Feu, étincelles, fumée, fontaine et plasma décrits en <code>*.vfx.json</code> : liste des effets de la scène, presets, aperçu en temps réel et volumes fluides Navier-Stokes sur GPU.</span>
+                    </figcaption>
+                </figure>
+                <figure class="aie-shot">
+                    <img src="assets/ai_engine/crowd_1m.jpg" alt="AI Engine — Un million de personnages animés sur GPU" loading="lazy">
+                    <figcaption>
+                        <strong data-i18n="aie-cap3-t">FOULE // 1 MILLION DE PERSONNAGES</strong>
+                        <span data-i18n="aie-cap3-d">La scène de benchmark <code>anim-1m-crowd</code> : un million de personnages animés sur GPU, mesurés à 4.76 ms par image complète.</span>
+                    </figcaption>
+                </figure>
+                <figure class="aie-shot">
+                    <img src="assets/ai_engine/lights_10k.jpg" alt="AI Engine — 10 000 lumières dynamiques en grappes" loading="lazy">
+                    <figcaption>
+                        <strong data-i18n="aie-cap4-t">ÉCLAIRAGE // 10 000 LUMIÈRES DYNAMIQUES</strong>
+                        <span data-i18n="aie-cap4-d">La scène de benchmark <code>lights-10k</code> : éclairage par grappes sur 20 002 entités, 2.63 ms par image complète sur RTX 4060 Laptop (Vulkan).</span>
                     </figcaption>
                 </figure>
                 <figure class="aie-shot">
@@ -683,20 +757,20 @@
             <div class="aie-roadmap">
                 <div class="sys-card">
                     <span class="sys-tag" style="color: #34d399;">OPÉRATIONNEL &amp; BENCHMARKÉ</span>
-                    <h4 data-i18n="aie-road1-t">SOCLE MOTEUR, RENDU, PHYSIQUE &amp; AUDIO</h4>
+                    <h4 data-i18n="aie-road1-t">7 SYSTÈMES EN PLACE</h4>
                     <ul class="spec-list">
-                        <li data-i18n="aie-r1-1"><strong>> Simulation &amp; CLI IA</strong> ECS déterministe, schémas JSON, snapshots, <code>aie ask</code>, <code>aie sim</code>, <code>aie test</code>, <code>aie diff</code> et scripts Luau.</li>
-                        <li data-i18n="aie-r1-2"><strong>> Rendu &amp; Animation</strong> PBR HDR, CSM, 10k lumières, TAA/TAAU, occlusion GPU, skinning GPU 1M, IK, motion matching et découpage de mesh 3D.</li>
-                        <li data-i18n="aie-r1-3"><strong>> Physique &amp; Audio maison</strong> Rapier3D déterministe, véhicules, déformables, destruction, et moteur audio complet avec codecs FLAC/Vorbis/MP3 maison.</li>
+                        <li data-i18n="aie-r1-1"><strong>> Monde, CLI &amp; génération</strong> ECS déterministe, schémas JSON, sauvegardes, tests de scène et d'interface, génération de maillages et de textures pilotée par agent.</li>
+                        <li data-i18n="aie-r1-2"><strong>> Rendu, VFX &amp; animation</strong> PBR AAA, éclairage et post-traitements avancés, eau et nuages, particules et fluides GPU, animation AAA et foules 1M.</li>
+                        <li data-i18n="aie-r1-3"><strong>> Physique, audio, interface &amp; éditeur</strong> Rapier3D déterministe et destruction, audio spatial avec codecs maison, interface de jeu en fichiers et éditeur modulaire ; l'ensemble interface/audio/éditeur a déjà atteint le niveau L2.</li>
                     </ul>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">EN COURS DE DÉVELOPPEMENT</span>
+                    <span class="sys-tag">EN COURS // DURCISSEMENT VERTICAL</span>
                     <h4 data-i18n="aie-road2-t">PROCHAINS JALONS</h4>
                     <ul class="spec-list">
-                        <li data-i18n="aie-r2-1"><strong>> Audio spatial &amp; effets (lots suivants)</strong> Spatialisation 3D, bus de mixage, atténuation et effets DSP temps réel toujours déterministes.</li>
-                        <li data-i18n="aie-r2-2"><strong>> Outils éditeur &amp; workflow jeu</strong> Enrichissement des panneaux visuels d'<code>aie-editor</code>, édition avancée d'animation et packaging autonome.</li>
-                        <li data-i18n="aie-r2-3"><strong>> Démo jouable vitrine</strong> Construction d'un jeu complet piloté de bout en bout par les outils agents IA et la suite de tests <code>*.test.json</code>.</li>
+                        <li data-i18n="aie-r2-1"><strong>> Rendu jusqu'au niveau L3</strong> Terrain CDLOD (en cours), illumination globale dynamique par cache de lumière sur GPU, scènes vitrines sous budget à 120 FPS.</li>
+                        <li data-i18n="aie-r2-2"><strong>> Puis système par système</strong> Physique, monde, VFX/animation/scripts, interface/audio/éditeur, runtime/CLI, chacun mené à L3 : coutures testées, zéro bug bloquant, budgets tenus.</li>
+                        <li data-i18n="aie-r2-3"><strong>> Épreuve du jeu complet</strong> Une boucle jouable qui exerce tous les systèmes ensemble à 120 FPS en 1080p, puis empaquetage d'un jeu autonome.</li>
                     </ul>
                 </div>
             </div>
@@ -707,6 +781,7 @@
     <!-- LIGHTBOX -->
     <div class="aie-lightbox" id="aie-lightbox" role="dialog" aria-modal="true" aria-label="Capture agrandie">
         <img src="" alt="">
+        <video muted loop playsinline controls hidden></video>
         <p></p>
     </div>
 
@@ -722,20 +797,36 @@
             const lb = document.getElementById('aie-lightbox');
             if (!lb) return;
             const lbImg = lb.querySelector('img');
+            const lbVid = lb.querySelector('video');
             const lbCap = lb.querySelector('p');
+            const close = () => {
+                lb.classList.remove('is-open');
+                lbVid.pause();
+                lbVid.removeAttribute('src');
+            };
             document.querySelectorAll('.aie-shot').forEach(fig => {
                 fig.addEventListener('click', () => {
                     const img = fig.querySelector('img');
+                    const vid = fig.querySelector('video');
                     const cap = fig.querySelector('figcaption');
-                    lbImg.src = img.src;
-                    lbImg.alt = img.alt;
+                    lbImg.hidden = !img;
+                    lbVid.hidden = !vid;
+                    if (img) {
+                        lbImg.src = img.src;
+                        lbImg.alt = img.alt;
+                    } else {
+                        lbVid.src = vid.currentSrc || vid.src;
+                        lbVid.play().catch(() => {});
+                    }
                     lbCap.textContent = cap ? cap.textContent.trim() : '';
                     lb.classList.add('is-open');
                 });
             });
-            lb.addEventListener('click', () => lb.classList.remove('is-open'));
+            lb.addEventListener('click', e => {
+                if (e.target !== lbVid) close();
+            });
             document.addEventListener('keydown', e => {
-                if (e.key === 'Escape') lb.classList.remove('is-open');
+                if (e.key === 'Escape') close();
             });
         })();
     </script>

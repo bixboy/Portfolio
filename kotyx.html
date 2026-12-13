@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kotyx | Project Data | Pierre Lamare</title>
-    <meta name="description" content="Kotyx : application Android Qt 6 / C++ de relevé de cotes au télémètre laser Bluetooth pour la menuiserie et le BTP, avec serveur de licences Node.js et abonnements.">
+    <meta name="description" content="Kotyx : application Android de relevé de cotes au télémètre laser Bluetooth pour la menuiserie et le BTP. V2 réécrite en cœur Rust + interface Flutter, serveur de licences Node.js / PostgreSQL et abonnements Mollie.">
 
     <!-- FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +29,109 @@
     <!-- i18n -->
     <script src="js/translations.js"></script>
     <script src="js/i18n.js"></script>
+
+    <style>
+        .ktx-layer-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.25rem;
+            font-size: 0.92rem;
+            background: rgba(6, 10, 18, 0.84);
+            border: 1px solid rgba(148, 185, 220, 0.16);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .ktx-layer-table th,
+        .ktx-layer-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .ktx-layer-table th {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            color: var(--accent);
+            background: rgba(79, 172, 254, 0.08);
+        }
+
+        .ktx-layer-table td:first-child {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: var(--accent-2);
+            white-space: nowrap;
+        }
+
+        .ktx-layer-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ktx-phones {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 1.1rem;
+            margin-top: 1.5rem;
+        }
+
+        .ktx-phone {
+            margin: 0;
+            border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(5, 9, 16, 0.9);
+            cursor: zoom-in;
+            transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .ktx-phone:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+
+        .ktx-phone img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            object-fit: cover;
+        }
+
+        .ktx-phone figcaption {
+            padding: 0.6rem 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            color: #b8c6d4;
+        }
+
+        .ktx-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: rgba(3, 6, 12, 0.92);
+            backdrop-filter: blur(10px);
+            cursor: zoom-out;
+        }
+
+        .ktx-lightbox.is-open {
+            display: flex;
+        }
+
+        .ktx-lightbox img {
+            max-width: 94vw;
+            max-height: 90vh;
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        }
+    </style>
 </head>
 
 <body style="--accent: #4facfe; --accent-2: #fb923c;">
@@ -54,9 +157,9 @@
             <div style="display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;">
                 <img src="assets/kotyx/kotyx-logo.png" alt="Logo Kotyx" width="110" height="113" style="filter: drop-shadow(0 0 22px rgba(79, 172, 254, 0.35));">
                 <div>
-                    <span class="status-badge is-live" data-i18n="flag-live">EN PRODUCTION</span>
+                    <span class="status-badge is-live" data-i18n="kotyx-status">V2 // SORTIE GOOGLE PLAY — JANVIER 2027</span>
                     <h1 class="glitch-text">KOTYX</h1>
-                    <h2 class="subtitle" data-i18n="kotyx-subtitle">RELEVÉ DE COTES AU LASER POUR LA MENUISERIE & LE BTP // QT 6 / QML / C++ // ROLLON SYSTEMS</h2>
+                    <h2 class="subtitle" data-i18n="kotyx-subtitle">RELEVÉ DE COTES AU LASER POUR LA MENUISERIE & LE BTP // CŒUR RUST + UI FLUTTER // ROLLON SYSTEMS</h2>
                 </div>
             </div>
             <div class="stat-row">
@@ -65,8 +168,12 @@
                     <span class="stat-value" data-i18n="kotyx-type">SAAS B2B</span>
                 </div>
                 <div class="stat-block">
+                    <span class="stat-label" data-i18n="lbl-core">CŒUR</span>
+                    <span class="stat-value">RUST · 10 CRATES</span>
+                </div>
+                <div class="stat-block">
                     <span class="stat-label" data-i18n="lbl-app">APP</span>
-                    <span class="stat-value">QT 6 / C++20</span>
+                    <span class="stat-value">FLUTTER</span>
                 </div>
                 <div class="stat-block">
                     <span class="stat-label" data-i18n="lbl-server">SERVEUR</span>
@@ -90,7 +197,7 @@
                 Sur un chantier de menuiserie, le technicien relève des cotes d'ouvertures ou vérifie qu'une
                 maçonnerie respecte les tolérances avant la pose. <strong>Kotyx remplace le carnet papier</strong> :
                 il pose des repères sur le plan PDF de l'architecte, mesure au <strong>télémètre laser
-                Bluetooth</strong> (Leica, Hilti), voit instantanément si la cote est conforme, puis génère un
+                Bluetooth</strong> (Leica DISTO, Hilti PD-I), voit instantanément si la cote est conforme, puis génère un
                 <strong>rapport PDF</strong> au logo de son entreprise. Je développe et commercialise seul
                 l'ensemble : l'app, le serveur de licences et le site client, via ma micro-entreprise
                 <strong>Rollon Systems</strong>.
@@ -102,7 +209,7 @@
                 <span class="flow-arrow">▶</span>
                 <div class="flow-step"><b>03 — MESURE</b><span data-i18n="kotyx-flow-3">Laser Bluetooth, verdict vert / rouge immédiat</span></div>
                 <span class="flow-arrow">▶</span>
-                <div class="flow-step"><b>04 — RAPPORT</b><span data-i18n="kotyx-flow-4">PDF avec plans, cotes et photos</span></div>
+                <div class="flow-step"><b>04 — RAPPORT</b><span data-i18n="kotyx-flow-4">PDF avec synthèse, plans, cotes et photos</span></div>
             </div>
             <div class="project-cta">
                 <a href="https://kotyx.fr" target="_blank" rel="noopener noreferrer" class="hologram-btn">
@@ -111,41 +218,111 @@
             </div>
         </section>
 
+        <!-- V2 REWRITE -->
+        <section class="project-section">
+            <span class="module-badge">V2 // REFONTE</span>
+            <h3 class="section-title" data-i18n="kotyx-v2-title">DE QT / C++ À UN CŒUR RUST + FLUTTER</h3>
+            <p class="lead" data-i18n="kotyx-v2-lead">
+                La première version (≈ 40 000 lignes de C++ / Qt 6 / QML) fonctionnait, mais imposait MOC, QML dynamique,
+                OpenSSL en C et la licence LGPLv3, contraignante pour iOS. Avant le lancement commercial, j'ai
+                <strong>réécrit toute l'application</strong> : toute la logique métier dans un <strong>cœur Rust pur</strong>,
+                une <strong>interface Flutter mince</strong> sans aucune règle métier, reliées par
+                <code>flutter_rust_bridge</code>. L'app Qt reste figée sous le tag <code>qt-final</code> et sert
+                d'<strong>oracle</strong> : un outil la recompile pour comparer ses sorties à celles de la V2.
+            </p>
+            <div class="card-grid">
+                <div class="sys-card">
+                    <span class="sys-tag">J1 → J2</span>
+                    <h4 data-i18n="kotyx-j12-t">CŒUR MÉTIER 100 % SANS UI</h4>
+                    <p data-i18n="kotyx-j12-d">Domaine, gabarits DXF, stockage SQLite, licence réseau, journal de plantages et rapport PDF écrits en Rust, puis pilotés de bout en bout par la CLI : les 63 intentions de l'app sont jouées par des scénarios avant le premier écran.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">J3</span>
+                    <h4 data-i18n="kotyx-j3-t">UNE UI FLUTTER MINCE</h4>
+                    <p data-i18n="kotyx-j3-d">Tous les écrans refaits (chantiers, gabarits, tolérances, plans, fiche repère, export, réglages, centre d'aide), un magasin Riverpod unique abonné au flux d'état du cœur, des classes Dart générées depuis le contrat JSON et un parcours complet testé sur Windows et Android.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">J4</span>
+                    <h4 data-i18n="kotyx-j4-t">RECETTE &amp; GOOGLE PLAY</h4>
+                    <p data-i18n="kotyx-j4-d">Nouvelle chaîne de signature release vérifiée par script, sauvegarde Android maîtrisée, licences open source des 230 crates liées, bundle AAB et fiche Google Play prêts ; le serveur bascule les mises à jour vers le Play Store.</p>
+                </div>
+            </div>
+        </section>
+
         <!-- APP ARCHITECTURE -->
         <section class="feature-row project-section">
             <div class="feature-text">
                 <span class="module-badge">APP // ARCHITECTURE</span>
-                <h3 class="section-title" data-i18n="kotyx-mvvm-title">MVVM & INJECTION MANUELLE</h3>
-                <ul class="spec-list">
-                    <li data-i18n="kotyx-mvvm-1"><strong>> Le QML n'a aucune logique métier</strong>
-                        Cinq ViewModels C++ (<code>AppViewModel</code>, <code>ProjectViewModel</code>,
-                        <code>DrawingViewModel</code>, <code>MarkerViewModel</code>, <code>ExportViewModel</code>)
-                        exposent l'état via <code>Q_PROPERTY</code> et sont enregistrés comme singletons QML typés,
-                        vérifiés par <code>qmllint</code>.</li>
-                    <li data-i18n="kotyx-mvvm-2"><strong>> Un seul point de composition</strong>
-                        <code>AppEngine</code> crée et câble tous les objets (signaux inter-ViewModels compris) :
-                        aucune dépendance cachée, aucun singleton global.</li>
-                    <li data-i18n="kotyx-mvvm-3"><strong>> Données 100% locales</strong>
-                        Chantiers, plans, mesures et photos restent sur l'appareil (SQLite via
-                        <code>IDataRepository</code>), avec sauvegarde / restauration dans une archive
-                        <code>.kotyx</code>.</li>
-                </ul>
+                <h3 class="section-title" data-i18n="kotyx-arch-title">COUCHES STRICTES, VÉRIFIÉES</h3>
+                <p class="lead" data-i18n="kotyx-arch-lead">
+                    Chaque crate déclare sa couche dans son <code>Cargo.toml</code> et ne peut dépendre que de couches
+                    strictement inférieures (contrôle automatique) : modifier un bloc ne casse jamais les autres.
+                </p>
+                <table class="ktx-layer-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="kotyx-th-layer">COUCHE</th>
+                            <th data-i18n="kotyx-th-role">CONTENU</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>L0</td><td data-i18n="kotyx-l0"><code>rollon-app-kit</code> : HTTP, licence, stockage, réglages, télémétrie (kit partagé entre mes apps)</td></tr>
+                        <tr><td>L1</td><td data-i18n="kotyx-l1"><code>kotyx-domain</code> : types persistés et règles de conformité, zéro I/O</td></tr>
+                        <tr><td>L2</td><td data-i18n="kotyx-l2"><code>kotyx-dxf</code> · <code>kotyx-laser</code> · <code>kotyx-license</code></td></tr>
+                        <tr><td>L3</td><td data-i18n="kotyx-l3"><code>kotyx-storage</code> (SQLite, photos, sauvegardes) · <code>kotyx-pdf</code></td></tr>
+                        <tr><td>L4</td><td data-i18n="kotyx-l4"><code>kotyx-session</code> : intentions → état d'écran JSON</td></tr>
+                        <tr><td>L5</td><td data-i18n="kotyx-l5"><code>kotyx-app-api</code> : façade mince, surface JSON</td></tr>
+                        <tr><td>L6</td><td data-i18n="kotyx-l6"><code>kotyx-bridge</code> (Flutter) · <code>kotyx-cli</code> (agents IA, scénarios)</td></tr>
+                    </tbody>
+                </table>
             </div>
             <div class="feature-media">
 <pre class="console-panel"><span class="c-dim">// une mesure, du laser à l'écran</span>
-<span class="c-accent">Laser BLE</span>        notification GATT
+<span class="c-accent">Laser BLE</span>          universal_ble (Leica / Hilti)
    ▼
-<span class="c-accent">LeicaDistoDevice</span> décodage trame (m → mm)
+<span class="c-accent">Flutter</span>            dispatch(intention JSON)
    ▼
-<span class="c-accent">HardwareService</span>  reconnexion auto (backoff)
+<span class="c-accent">kotyx-bridge</span>       flutter_rust_bridge
    ▼
-<span class="c-accent">AppViewModel</span>     dernière mesure + historique
+<span class="c-accent">kotyx-session</span>      règle du cœur, jamais en Dart
    ▼
-<span class="c-accent">ConformityRules</span>  cible ± tolérance → <span class="c-ok">vert</span> / <span class="c-err">rouge</span>
+<span class="c-accent">kotyx-domain</span>       cible ± tolérance → <span class="c-ok">vert</span> / <span class="c-err">rouge</span>
    ▼
-<span class="c-accent">FeedbackService</span>  bip court ou double vibration
+<span class="c-accent">kotyx-storage</span>      SQLite, repère mis à jour
    ▼
-<span class="c-accent">SQLite</span>           repère mis à jour</pre>
+<span class="c-accent">état d'écran JSON</span>  ─▶ magasin Riverpod ─▶ widgets</pre>
+            </div>
+        </section>
+
+        <!-- AI-DRIVEN QUALITY -->
+        <section class="feature-row reverse project-section">
+            <div class="feature-text">
+                <span class="module-badge">QUALITÉ // PILOTAGE IA</span>
+                <h3 class="section-title" data-i18n="kotyx-qa-title">UNE APP TESTABLE SANS FENÊTRE</h3>
+                <ul class="spec-list">
+                    <li data-i18n="kotyx-qa-1"><strong>> CLI &amp; scénarios</strong>
+                        <code>kotyx-cli</code> joue n'importe quelle intention et rend un rapport JSON ; 20 scénarios
+                        <code>*.scenario.json</code> rejouent chantiers, fiches, laser, licence et rapport, avec une
+                        empreinte d'état attendue.</li>
+                    <li data-i18n="kotyx-qa-2"><strong>> Un seul contrôle</strong>
+                        <code>check.mjs</code> enchaîne fmt, <code>clippy -D warnings</code>, tests Rust et Flutter,
+                        scénarios, couches, doc, doublons, compilation Android 32/64 bits et plafonds de performance.</li>
+                    <li data-i18n="kotyx-qa-3"><strong>> Propreté imposée</strong>
+                        <code>unsafe_code = "deny"</code>, fichiers Rust &lt; 600 lignes et Dart &lt; 400, 14 décisions
+                        d'architecture (ADR) écrites, couleurs et polices en dur refusées dans l'UI.</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+<pre class="console-panel"><span class="c-dim">// KotyxApp V2 en chiffres</span>
+Rust (cœur)          <span class="c-accent">~41 000</span> lignes
+Dart (UI Flutter)    <span class="c-accent">~25 000</span> lignes
+Tests Rust           <span class="c-ok">~490</span>
+Fichiers de tests UI <span class="c-ok">56</span>
+Scénarios CLI        <span class="c-ok">20</span>
+Intentions couvertes <span class="c-ok">63 / 63</span>
+Décisions (ADR)      14
+<span class="c-dim">// check.mjs --tout --ui --android --perf</span>
+<span class="c-ok">OK</span></pre>
             </div>
         </section>
 
@@ -155,85 +332,96 @@
             <h3 class="section-title" data-i18n="kotyx-hw-title">TÉLÉMÈTRES LASER BLUETOOTH</h3>
             <div class="card-grid">
                 <div class="sys-card">
-                    <span class="sys-tag">ILaserDevice</span>
+                    <span class="sys-tag">kotyx-laser</span>
                     <h4 data-i18n="kotyx-hw1-title">ABSTRACTION PAR MARQUE</h4>
-                    <p data-i18n="kotyx-hw1">Aucune marque câblée en dur : <code>AbstractBleLaserDevice</code> porte le scan, la connexion et l'abonnement aux notifications ; Leica et Hilti ne surchargent que le décodage. Un simulateur permet de développer sans appareil.</p>
+                    <p data-i18n="kotyx-hw1">Aucune marque câblée en dur : le décodage des trames Leica et Hilti vit dans un bloc Rust pur, testé unitairement. Un laser simulé permet de développer et de tester sans appareil.</p>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">LaserFrameParser</span>
-                    <h4 data-i18n="kotyx-hw2-title">DÉCODAGE TESTÉ</h4>
-                    <p data-i18n="kotyx-hw2">Trames binaires IEEE-754 ou texte selon le modèle, isolées dans un parseur pur couvert par des tests unitaires.</p>
+                    <span class="sys-tag">universal_ble</span>
+                    <h4 data-i18n="kotyx-hw2-title">UN SEUL CODE BLUETOOTH</h4>
+                    <p data-i18n="kotyx-hw2">La même liaison BLE sur Android et Windows : scan, connexion, abonnement aux notifications, permissions Android demandées avant toute connexion.</p>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">HardwareService</span>
-                    <h4 data-i18n="kotyx-hw3-title">ROBUSTE SUR LE TERRAIN</h4>
-                    <p data-i18n="kotyx-hw3">Gestion des permissions Android avant toute connexion, reconnexion automatique avec backoff exponentiel quand le laser sort de portée.</p>
+                    <span class="sys-tag">TERRAIN</span>
+                    <h4 data-i18n="kotyx-hw3-title">ROBUSTE SUR LE CHANTIER</h4>
+                    <p data-i18n="kotyx-hw3">Reconnexion après mise en veille, ligne suivante amenée à l'écran après chaque tir, bip ou vibration selon le verdict, et saisie manuelle quand il n'y a pas de laser.</p>
                 </div>
             </div>
         </section>
 
         <!-- DXF & PDF -->
-        <section class="feature-row reverse project-section">
-            <div class="feature-text">
-                <span class="module-badge">DXF // PDF</span>
-                <h3 class="section-title" data-i18n="kotyx-dxf-title">GABARITS DXF & RAPPORTS PDF</h3>
-                <ul class="spec-list">
-                    <li data-i18n="kotyx-dxf-1"><strong>> Parseur DXF maison</strong>
-                        Les gabarits de menuiserie dessinés sous AutoCAD (fenêtre 1 ou 2 vantaux, coulissant,
-                        châssis, porte…) sont importés : la géométrie devient un schéma, les cotes deviennent des
-                        champs de mesure ciblés.</li>
-                    <li data-i18n="kotyx-dxf-2"><strong>> Modèle multi-métier</strong>
-                        Cibles, tolérances et champs de mesure sont décrits par des schémas JSON par métier
-                        (<code>ProfessionManager</code>) plutôt que par des colonnes SQL figées.</li>
-                    <li data-i18n="kotyx-dxf-3"><strong>> Rapports PDF</strong>
-                        Générés avec <code>QPainter</code> : plans annotés, schémas cotés théorique / mesuré,
-                        photos et statut de chaque repère, puis partagés via l'intent Android natif.</li>
-                </ul>
+        <section class="project-section">
+            <span class="module-badge">DXF // PDF</span>
+            <h3 class="section-title" data-i18n="kotyx-dxf-title">GABARITS DXF &amp; RAPPORTS PDF</h3>
+            <div class="card-grid">
+                <div class="sys-card">
+                    <span class="sys-tag">kotyx-dxf</span>
+                    <h4 data-i18n="kotyx-dxf-1-t">PARSEUR DXF MAISON</h4>
+                    <p data-i18n="kotyx-dxf-1">Les gabarits dessinés sous AutoCAD (fenêtre 1 ou 2 vantaux, coulissant, châssis, porte…) deviennent un schéma et des champs de mesure ciblés. Résultats comparés au parseur de l'app Qt ; packs métiers menuiserie, métallerie, façade et agencement.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">kotyx-pdf // krilla</span>
+                    <h4 data-i18n="kotyx-dxf-2-t">MOTEUR DE PAGES EN RUST</h4>
+                    <p data-i18n="kotyx-dxf-2">Mise en page décrite en JSON puis écrite par <code>krilla</code> ; texte mis en forme par <code>rustybuzz</code>, police embarquée réduite aux glyphes utilisés, plans PDF repris tels quels et photos JPEG sans recompression.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">RAPPORT</span>
+                    <h4 data-i18n="kotyx-dxf-3-t">UN RAPPORT LISIBLE D'UN COUP D'ŒIL</h4>
+                    <p data-i18n="kotyx-dxf-3">Page de garde avec verdict, chiffres clés, répartition des statuts, points d'attention et sommaire, puis plans annotés et fiches repère ; schémas lisibles même avec beaucoup de cotes (étiquettes jamais superposées).</p>
+                </div>
             </div>
-            <div class="feature-media">
-<pre class="console-panel"><span class="c-dim">// 10 suites de tests unitaires (C++)</span>
-ConformityTests      
-DxfParserTests       
-LaserFrameParserTests
-LicenseRulesTests    
-PdfReportTests       
-SqliteRepositoryTests
-BackupArchiveTests   
-CrashReporterTests   
-CustomFieldsTests    
-PhotoStorageTests    </pre>
+        </section>
+
+        <!-- SCREENSHOTS -->
+        <section class="project-section">
+            <span class="module-badge">CAPTURES // V2</span>
+            <h3 class="section-title" data-i18n="kotyx-gal-title">L'APP SUR TÉLÉPHONE</h3>
+            <p class="lead" data-i18n="kotyx-gal-desc">Les captures de la fiche Google Play, rendues depuis la vraie app. Cliquez pour agrandir.</p>
+            <div class="ktx-phones">
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/1-plan.jpg" alt="Kotyx — repères posés sur le plan" loading="lazy"><figcaption data-i18n="kotyx-shot-1">01 // PLAN &amp; REPÈRES</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/2-fiche.jpg" alt="Kotyx — fiche repère et mesure au laser" loading="lazy"><figcaption data-i18n="kotyx-shot-2">02 // MESURE AU LASER</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/3-tolerances.jpg" alt="Kotyx — tolérances par chantier" loading="lazy"><figcaption data-i18n="kotyx-shot-3">03 // TOLÉRANCES</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/4-chantiers.jpg" alt="Kotyx — liste des chantiers" loading="lazy"><figcaption data-i18n="kotyx-shot-4">04 // CHANTIERS</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/5-bibliotheque.jpg" alt="Kotyx — bibliothèque de formes DXF" loading="lazy"><figcaption data-i18n="kotyx-shot-5">05 // FORMES DXF</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/6-gabarit.jpg" alt="Kotyx — réglages d'un gabarit" loading="lazy"><figcaption data-i18n="kotyx-shot-6">06 // GABARIT</figcaption></figure>
+                <figure class="ktx-phone"><img src="assets/kotyx/v2/7-export.jpg" alt="Kotyx — export du rapport PDF" loading="lazy"><figcaption data-i18n="kotyx-shot-7">07 // EXPORT PDF</figcaption></figure>
             </div>
         </section>
 
         <!-- BUSINESS / SERVER -->
         <section class="project-section">
             <span class="module-badge">BACKEND // SAAS</span>
-            <h3 class="section-title" data-i18n="kotyx-server-title">LICENCES, PAIEMENTS & FACTURATION</h3>
+            <h3 class="section-title" data-i18n="kotyx-server-title">LICENCES, PAIEMENTS &amp; FACTURATION</h3>
             <p class="lead" data-i18n="kotyx-server-desc">
                 Kotyx est vendu en <strong>abonnement par poste</strong>. Derrière l'app tourne un serveur
-                <strong>Node.js / Express / PostgreSQL</strong> que j'ai écrit pour gérer tout le cycle commercial,
+                <strong>Node.js 24 / Express 5 / PostgreSQL</strong> que j'ai écrit pour gérer tout le cycle commercial,
                 et un site avec espace client.
             </p>
             <div class="card-grid">
                 <div class="sys-card">
-                    <span class="sys-tag">LicenseManager ↔ API</span>
+                    <span class="sys-tag">kotyx-license ↔ API</span>
                     <h4 data-i18n="kotyx-lic-title">LICENCES SIGNÉES RSA</h4>
-                    <p data-i18n="kotyx-lic">La réponse du serveur est signée (RSA-3072, SHA-256) et vérifiée par l'app avec OpenSSL. Cache chiffré lié à l'appareil, fonctionnement hors-ligne 7 jours, clé maître + sous-clés par technicien et quota de postes.</p>
+                    <p data-i18n="kotyx-lic">La réponse du serveur est signée (RSA-3072, SHA-256) et vérifiée par le cœur Rust. Cache chiffré dont la clé reste dans le trousseau du téléphone, hors-ligne jusqu'à 7 jours compté sur l'heure signée du serveur, clé maître + sous-clés par technicien et quota de postes.</p>
                 </div>
                 <div class="sys-card">
-                    <span class="sys-tag">Mollie</span>
-                    <h4 data-i18n="kotyx-pay-title">ABONNEMENTS & FACTURES</h4>
-                    <p data-i18n="kotyx-pay">Devis, paiement Mollie, prélèvements récurrents par webhooks, changement de postes au prorata, factures PDF Factur-X et emails transactionnels.</p>
+                    <span class="sys-tag">Mollie // Factur-X</span>
+                    <h4 data-i18n="kotyx-pay-title">ABONNEMENTS &amp; FACTURES</h4>
+                    <p data-i18n="kotyx-pay">Devis, paiement Mollie, prélèvements récurrents par webhooks, changement de postes au prorata, échéances modifiées depuis l'admin et répercutées sur l'abonnement, factures PDF Factur-X dont l'identité du vendeur est figée à l'émission.</p>
                 </div>
                 <div class="sys-card">
                     <span class="sys-tag">/admin</span>
                     <h4 data-i18n="kotyx-ops-title">EXPLOITATION</h4>
-                    <p data-i18n="kotyx-ops">Console d'administration (session, CSRF, 2FA optionnelle), environnement de test isolé de la prod, publication des mises à jour de l'APK et rapports de plantage anonymes.</p>
+                    <p data-i18n="kotyx-ops">Console d'administration (session, CSRF, 2FA optionnelle), limites de débit tenues en PostgreSQL, environnement de test isolé de la prod, distribution de l'app pilotée depuis la console (Google Play) et rapports de plantage anonymes.</p>
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- LIGHTBOX -->
+    <div class="ktx-lightbox" id="ktx-lightbox" role="dialog" aria-modal="true" aria-label="Capture agrandie">
+        <img src="" alt="">
+    </div>
 
     <!-- FOOTER -->
     <footer class="transmission-panel project-footer">
@@ -243,6 +431,25 @@ PhotoStorageTests    </pre>
 
     <script src="js/main.js"></script>
     <script src="js/background.js"></script>
+    <script>
+        (function () {
+            const lb = document.getElementById('ktx-lightbox');
+            if (!lb) return;
+            const lbImg = lb.querySelector('img');
+            document.querySelectorAll('.ktx-phone').forEach(fig => {
+                fig.addEventListener('click', () => {
+                    const img = fig.querySelector('img');
+                    lbImg.src = img.src;
+                    lbImg.alt = img.alt;
+                    lb.classList.add('is-open');
+                });
+            });
+            lb.addEventListener('click', () => lb.classList.remove('is-open'));
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') lb.classList.remove('is-open');
+            });
+        })();
+    </script>
 </body>
 
 </html>

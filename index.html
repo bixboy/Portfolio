@@ -15,9 +15,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pierre Lamare | Game Programmer C++ / Unreal Engine 5</title>
-    <meta name="description" content="Portfolio de Pierre Lamare, game programmer C++ / Unreal Engine 5 : gameplay, réseau multijoueur, plugins UE5, Unity et Kotyx, application Qt/C++ en production.">
+    <meta name="description" content="Portfolio de Pierre Lamare, game programmer C++ / Unreal Engine 5 : gameplay, réseau multijoueur, plugins UE5, Unity, un moteur 3D maison en Rust et Kotyx, application mobile Rust / Flutter.">
     <meta property="og:title" content="Pierre Lamare | Game Programmer C++ / Unreal Engine 5">
-    <meta property="og:description" content="Gameplay, réseau multijoueur et plugins Unreal Engine 5 en C++. Projets UE5, Unity, moteur maison et app Qt/C++ en production.">
+    <meta property="og:description" content="Gameplay, réseau multijoueur et plugins Unreal Engine 5 en C++. Projets UE5, Unity, moteur 3D maison en Rust et app mobile Rust / Flutter.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bixboy.github.io/Portfolio/">
 
@@ -145,8 +145,8 @@
                     <!-- HERO FLAGSHIP: AI ENGINE (CUSTOM 3D ENGINE IN ACTIVE DEV) -->
                     <article class="data-card data-card--hero hologram-card" data-cat="cpp" style="--accent: #ff4d2e;">
                         <div class="card-visual">
-                            <video autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/editor_sky.png" aria-label="AI Engine — Démo temps réel sur Vulkan">
-                                <source src="assets/ai_engine/ai_engine_showcase.mp4" type="video/mp4">
+                            <video autoplay muted loop playsinline preload="metadata" poster="assets/ai_engine/teaser.jpg" aria-label="AI Engine — Vitrines rendues sur Vulkan">
+                                <source src="assets/ai_engine/ai_engine_teaser.mp4" type="video/mp4">
                             </video>
                             <span class="card-flag" data-i18n="flag-dev">EN DÉVELOPPEMENT</span>
                         </div>
@@ -155,14 +155,14 @@
                             <h4 class="project-title">AI ENGINE</h4>
                             <div class="tech-tags">
                                 <span class="tag tag-engine">RUST 2024 / WGPU</span>
-                                <span class="tag tag-lang">162K+ LOC · 15 CRATES</span>
+                                <span class="tag tag-lang">410K+ LOC · 23 CRATES</span>
                                 <span class="tag tag-role">SOLO · EN DEV</span>
                             </div>
-                            <p class="description" data-i18n="aie-card-desc">Moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu dès le jour 1 pour être piloté et vérifié par des agents IA : CLI JSON stricte, simulation ECS déterministe (xxh3), PBR + 10k lumières en grappes + 1M d'instances/foules GPU, physique Rapier, décodeurs audio FLAC/Vorbis/MP3 maison, scripting Luau et éditeur visuel.</p>
+                            <p class="description" data-i18n="aie-card-desc">Moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu dès le jour 1 pour être piloté et vérifié par des agents IA : CLI JSON stricte, simulation ECS déterministe (xxh3), rendu PBR avancé (10k lumières, brouillard volumétrique, eau, nuages), foules et particules GPU jusqu'à 1M, physique Rapier, audio spatial avec codecs maison, interface de jeu, VFX, génération de maillages par IA et éditeur modulaire.</p>
                             <div class="hero-card-metrics">
-                                <span><strong>0.94 ms</strong> · 1M instances GPU</span>
-                                <span><strong>1.61 ms</strong> · 10k lumières</span>
-                                <span><strong>84</strong> ADRs</span>
+                                <span><strong>1.90 ms</strong> · 1M instances GPU</span>
+                                <span><strong>4.80 ms</strong> · 1M particules GPU</span>
+                                <span><strong>116</strong> ADRs</span>
                             </div>
                             <a href="bix_engine.html" class="card-link" data-i18n="btn-access">ACCÉDER AUX DONNÉES >></a>
                         </div>
@@ -386,7 +386,7 @@
         <section id="pro-software" class="section-padding">
             <div class="container">
                 <div class="section-head">
-                    <span class="section-eyebrow">02 // PRODUITS &amp; OUTILS C++ / QT 6</span>
+                    <span class="section-eyebrow">02 // PRODUITS &amp; OUTILS RUST / FLUTTER · C++ / QT 6</span>
                     <h3 class="section-title" data-i18n="section-software">LOGICIELS PROFESSIONNELS</h3>
                 </div>
                 <div class="section-energy-line"></div>
@@ -400,11 +400,11 @@
                         <div class="card-content">
                             <h4 class="project-title">KOTYX</h4>
                             <div class="tech-tags">
-                                <span class="tag tag-engine">QT 6 / QML</span>
-                                <span class="tag tag-lang">C++20</span>
+                                <span class="tag tag-engine">RUST / FLUTTER</span>
+                                <span class="tag tag-lang">ANDROID</span>
                                 <span class="tag tag-role">NODE.JS / SAAS</span>
                             </div>
-                            <p class="description" data-i18n="kotyx-desc">Application Android de relevé de cotes pour la menuiserie et le BTP : télémètres laser Bluetooth, plans PDF, gabarits DXF et rapports PDF. Vendue en abonnement par poste.</p>
+                            <p class="description" data-i18n="kotyx-desc">Application Android de relevé de cotes pour la menuiserie et le BTP : télémètres laser Bluetooth, plans PDF, gabarits DXF et rapports PDF. V2 réécrite en cœur Rust + interface Flutter, vendue en abonnement par poste.</p>
                             <a href="kotyx.html" class="card-link" data-i18n="btn-access">ACCÉDER AUX DONNÉES >></a>
                         </div>
                     </article>
@@ -572,12 +572,12 @@
                             <h3 class="section-title text-red" data-i18n="section-engine">CŒUR DU RÉACTEUR : AI ENGINE</h3>
                             <div class="section-energy-line section-energy-line--red"></div>
                             <div class="engine-specs">
-                                <p class="tech-text" data-i18n="engine-desc">Moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu pour les agents IA et la simulation déterministe (162k+ lignes, 15 crates, 84 ADRs — en développement actif).</p>
+                                <p class="tech-text" data-i18n="engine-desc">Moteur de jeu 3D écrit à partir de zéro en Rust 2024 et wgpu, conçu pour les agents IA et la simulation déterministe (410k+ lignes, 23 crates, 116 ADRs — en développement actif).</p>
                                 <ul class="spec-list">
-                                    <li data-i18n="engine-spec-1">> Rendu wgpu/WGSL : PBR HDR, CSM, 10k lumières en grappes, TAAU, culling &amp; foules GPU (1M)</li>
-                                    <li data-i18n="engine-spec-2">> ECS hecs déterministe (xxh3), physique Rapier3D, véhicules, déformables &amp; destruction</li>
-                                    <li data-i18n="engine-spec-3">> Moteur audio bit-exact avec décodeurs FLAC, Vorbis &amp; MP3 écrits maison + streaming disque</li>
-                                    <li data-i18n="engine-spec-4">> Pilotage CLI JSON strict (aie), scripting Luau &amp; éditeur visuel hot-reload (aie-editor)</li>
+                                    <li data-i18n="engine-spec-1">> Rendu wgpu/WGSL : PBR AAA, 10k lumières en grappes, brouillard volumétrique, eau, nuages, TAAU, foules GPU (1M)</li>
+                                    <li data-i18n="engine-spec-2">> ECS hecs déterministe (xxh3), physique Rapier3D, destruction, VFX &amp; fluides GPU (1M particules)</li>
+                                    <li data-i18n="engine-spec-3">> Audio spatial HRTF avec codecs FLAC, Vorbis &amp; MP3 maison, interface de jeu en fichiers &amp; localisation</li>
+                                    <li data-i18n="engine-spec-4">> Pilotage CLI JSON strict (aie), génération de maillages par IA, scripting Luau &amp; éditeur modulaire (aie-editor)</li>
                                 </ul>
                                 <a href="bix_engine.html" class="btn btn-secondary hologram-btn mt-4">
                                     <span class="btn-content" data-i18n="btn-engine-analysis">ANALYSE DU MOTEUR</span>
@@ -618,7 +618,7 @@
                         <p data-i18n="about-p2">
                             J'ai construit un écosystème de <strong>plus de 14 plugins UE5</strong> (véhicules, RTS / Game
                             Master, UI, audio, réseau) que je réutilise dans mes jeux, et je développe en parallèle
-                            <strong>Kotyx</strong>, une application mobile Qt / C++ que je commercialise via ma
+                            <strong>Kotyx</strong>, une application mobile Rust / Flutter que je commercialise via ma
                             micro-entreprise Rollon Systems.
                         </p>
 
@@ -631,7 +631,7 @@
                             <li>
                                 <span class="timeline-date">2026</span>
                                 <span class="timeline-title" data-i18n="tl-kotyx-title">Fondateur — Rollon Systems (Kotyx)</span>
-                                <span class="timeline-desc" data-i18n="tl-kotyx-desc">App Qt / C++ Android, serveur de licences Node.js / PostgreSQL, abonnements Mollie.</span>
+                                <span class="timeline-desc" data-i18n="tl-kotyx-desc">App Android Rust / Flutter (V1 en Qt / C++), serveur de licences Node.js / PostgreSQL, abonnements Mollie.</span>
                             </li>
                             <li>
                                 <span class="timeline-date">2025</span>
@@ -689,6 +689,7 @@
                             <span class="chip is-strong">wgpu / Vulkan</span>
                             <span class="chip is-strong">Unity 6</span>
                             <span class="chip">Qt 6</span>
+                            <span class="chip">Flutter</span>
                             <span class="chip">Rapier3D / hecs</span>
                             <span class="chip">ImGui / egui</span>
                             <span class="chip">EnTT</span>
