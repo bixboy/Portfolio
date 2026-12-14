@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GET1SJLWPC"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GET1SJLWPC');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kleptoplasm | Projet de fin d'études | Pierre Lamare</title>
+    <meta name="description" content="Kleptoplasm : couch game coopératif de 2 à 4 joueurs sous Godot 4.7 (GDScript), projet de fin d'études. Des fantômes possèdent les objets d'un manoir et les sortent sous le nez des habitants. Gameplay programmer : possession physique, caméra de groupe, game feel, interface et outillage.">
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/project.css">
+
+    <!-- i18n -->
+    <script src="js/translations.js"></script>
+    <script src="js/i18n.js"></script>
+
+    <style>
+        .klp-hero-logo {
+            display: block;
+            width: clamp(110px, 14vw, 170px);
+            height: auto;
+            margin-bottom: 0.75rem;
+            filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 45%, transparent));
+        }
+
+        .klp-video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+
+        .klp-media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .klp-clip-card {
+            margin: 0;
+            background: rgba(6, 10, 18, 0.88);
+            border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .klp-clip-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+
+        .klp-clip-card video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .klp-clip-card figcaption {
+            padding: 0.9rem 1.1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+
+        .klp-clip-card figcaption strong {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .klp-clip-card--wide {
+            grid-column: 1 / -1;
+        }
+
+        .klp-role-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .klp-role-tile {
+            padding: 1rem 1.1rem;
+            border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+            border-radius: 6px;
+            background: rgba(6, 10, 18, 0.78);
+        }
+
+        .klp-role-tile strong {
+            display: block;
+            font-family: var(--font-display, 'Orbitron', sans-serif);
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .klp-role-tile span {
+            font-size: 0.85rem;
+            color: #9cb0c4;
+            line-height: 1.45;
+        }
+
+        .klp-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .klp-shot {
+            position: relative;
+            margin: 0;
+            border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+            border-radius: 6px;
+            overflow: hidden;
+            background: #05080f;
+            cursor: zoom-in;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .klp-shot:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .klp-shot img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .klp-shot:hover img {
+            transform: scale(1.04);
+        }
+
+        .klp-shot figcaption {
+            padding: 0.55rem 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            color: #9cb0c4;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .klp-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 2rem;
+            background: rgba(3, 6, 12, 0.92);
+            backdrop-filter: blur(10px);
+            cursor: zoom-out;
+        }
+
+        .klp-lightbox.is-open {
+            display: flex;
+        }
+
+        .klp-lightbox img {
+            max-width: min(92vw, 1320px);
+            max-height: 82vh;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        .klp-lightbox p {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+        }
+
+        @media (max-width: 900px) {
+            .klp-role-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 780px) {
+            .klp-media-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body style="--accent: #ff5fae; --accent-2: #3ff0d0; --hero-bg: url('../assets/kleptoplasm/03_ghosts_music_room.jpg');">
+    <!-- FX LAYERS -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <canvas id="space-canvas"></canvas>
+
+    <!-- NAVIGATION -->
+    <nav id="main-nav" class="dashboard-panel">
+        <div class="container nav-container">
+            <div class="nav-brand"><a href="index.html">PL-88 // HOME</a></div>
+            <ul class="nav-links">
+                <li><a href="index.html#projects" class="nav-item" data-i18n="nav-database">RETOUR BDD</a></li>
+                <li><a href="contact.html" class="nav-item" data-i18n="nav-contact-page">CONTACT & CV</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="project-hero">
+        <div class="container">
+            <div>
+                <img class="klp-hero-logo" src="assets/kleptoplasm/logo.png" alt="Logo Kleptoplasm">
+                <span class="status-badge is-live" data-i18n="flag-pfe">PROJET DE FIN D'ÉTUDES</span>
+                <h1 class="glitch-text">KLEPTOPLASM</h1>
+                <h2 class="subtitle" data-i18n="klp-subtitle">COUCH GAME COOP 2–4 JOUEURS // PROJET DE FIN D'ÉTUDES // GODOT 4.7 · GDSCRIPT</h2>
+            </div>
+            <div class="stat-row">
+                <div class="stat-block">
+                    <span class="stat-label" data-i18n="lbl-engine">MOTEUR</span>
+                    <span class="stat-value">GODOT 4.7</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-label" data-i18n="lbl-players">JOUEURS</span>
+                    <span class="stat-value">2 – 4</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-label" data-i18n="klp-lbl-team">ÉQUIPE</span>
+                    <span class="stat-value" data-i18n="klp-val-team">11 PERS.</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-label" data-i18n="klp-lbl-duration">DURÉE</span>
+                    <span class="stat-value" data-i18n="klp-val-duration">2,5 MOIS</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container section-padding">
+
+        <!-- SHOWCASE VIDEO -->
+        <section class="project-section">
+            <span class="module-badge">GAMEPLAY // CAPTURE IN-GAME</span>
+            <h3 class="section-title" data-i18n="klp-video-title">SÉQUENCE DE JEU</h3>
+            <figure class="video-frame">
+                <video class="klp-video" controls autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/02_countdown.jpg">
+                    <source src="assets/kleptoplasm/kleptoplasm_showcase.mp4" type="video/mp4">
+                </video>
+                <figcaption data-i18n="klp-video-caption">Capture in-game du niveau 1 à quatre joueurs : décompte de départ, possession dans la salle de musique, transport jusqu'à la zone de banque, jumpscare, capture à la lampe torche et réanimation d'un fantôme.</figcaption>
+            </figure>
+        </section>
+
+        <!-- BRIEFING & PILLARS -->
+        <section class="project-section">
+            <span class="module-badge">BRIEFING // HEIST FANTÔME</span>
+            <h3 class="section-title" data-i18n="klp-overview-title">DES FANTÔMES CAMBRIOLEURS DANS UN MANOIR</h3>
+            <p class="lead" data-i18n="klp-overview">
+                <strong>Kleptoplasm</strong> est le projet de fin d'études d'une équipe de 11 personnes, réalisé en
+                <strong>2 mois et demi</strong> sous <strong>Godot 4.7</strong>, 100 % GDScript. C'est un
+                <em>couch game</em> coopératif de 2 à 4 joueurs à la manette, en vue de dessus : des fantômes
+                espiègles <strong>possèdent les objets de valeur</strong> d'une riche villa et les sortent du bâtiment
+                avant la fin du chrono, pendant que les habitants patrouillent lampe torche à la main. À la fin de la
+                partie, le score donne des médailles de bronze, d'argent et d'or, et chaque joueur reçoit un titre.
+            </p>
+            <div class="card-grid">
+                <div class="sys-card">
+                    <span class="sys-tag">PILIER 01 // POSSESSION</span>
+                    <h4 data-i18n="klp-pillar1-title">DEVENIR L'OBJET</h4>
+                    <p data-i18n="klp-pillar1">Maintenir X près d'un objet pour le posséder. Chaque objet a son poids, sa vitesse et sa physique : la chaise file, le fauteuil traîne, le vase se brise, le savon glisse et la corde de saucisses serpente.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">PILIER 02 // EXTRACTION</span>
+                    <h4 data-i18n="klp-pillar2-title">SORTIR LE BUTIN</h4>
+                    <p data-i18n="klp-pillar2">Conduire l'objet jusqu'à la zone de banque et le quitter pour l'encaisser. Des objets « de collection », tirés au hasard à chaque partie, valent le triple et brillent d'un halo doré.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">PILIER 03 // COOPÉRATION</span>
+                    <h4 data-i18n="klp-pillar3-title">SE COUVRIR À PLUSIEURS</h4>
+                    <p data-i18n="klp-pillar3">Effrayer un habitant d'un jumpscare, porter un gros objet à deux, réanimer un coéquipier réduit en flaque d'ectoplasme : la partie est perdue quand tous les fantômes sont tombés.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY ROLE -->
+        <section class="project-section">
+            <span class="module-badge">RÔLE // GAMEPLAY PROGRAMMER</span>
+            <h3 class="section-title" data-i18n="klp-role-title">MON RÔLE DANS L'ÉQUIPE</h3>
+            <p class="lead" data-i18n="klp-role-desc">
+                Un des trois programmeurs de l'équipe, aux côtés de 2 game designers, 3 game artists, 1 sound designer
+                et 2 producteurs. J'ai pris en charge la <strong>possession et la physique des objets</strong>, la
+                <strong>caméra de groupe</strong>, le <strong>game feel et les VFX</strong>, l'<strong>interface</strong>
+                (menus, HUD, hub, écran de fin) et une bonne part de l'<strong>outillage</strong> (catalogue d'objets
+                dans l'éditeur, simulateur d'équilibrage, commandes de test). L'IA des habitants a été développée par
+                un autre programmeur ; j'y suis intervenu sur le jumpscare, le bruit et la visée de la lampe.
+            </p>
+            <div class="klp-role-grid">
+                <div class="klp-role-tile">
+                    <strong>438</strong>
+                    <span data-i18n="klp-role-commits">commits, premier contributeur du dépôt</span>
+                </div>
+                <div class="klp-role-tile">
+                    <strong>24</strong>
+                    <span data-i18n="klp-role-components">composants de comportement d'objets</span>
+                </div>
+                <div class="klp-role-tile">
+                    <strong>93</strong>
+                    <span data-i18n="klp-role-tests">scénarios de test automatisés dans le projet</span>
+                </div>
+                <div class="klp-role-tile">
+                    <strong>6 000</strong>
+                    <span data-i18n="klp-role-sim">parties simulées en ~10 s pour l'équilibrage</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAMEPLAY CLIPS -->
+        <section class="project-section">
+            <span class="module-badge">GAMEPLAY // EN ACTION</span>
+            <h3 class="section-title" data-i18n="klp-clips-title">EXTRAITS DE GAMEPLAY</h3>
+            <div class="klp-media-grid">
+                <figure class="klp-clip-card">
+                    <video src="assets/kleptoplasm/clip_possession.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/clip_possession.jpg" aria-label="Kleptoplasm — possession d'objets à plusieurs"></video>
+                    <figcaption>
+                        <strong data-i18n="klp-clip1-t">01 // POSSESSION À QUATRE</strong>
+                        <span data-i18n="klp-clip1-d">Chaque fantôme prend un objet de la salle de musique : liseré à la couleur du joueur, éclair de possession et icône de l'objet dans le bandeau du chrono.</span>
+                    </figcaption>
+                </figure>
+                <figure class="klp-clip-card">
+                    <video src="assets/kleptoplasm/clip_banking.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/clip_banking.jpg" aria-label="Kleptoplasm — transport des objets vers la zone de banque"></video>
+                    <figcaption>
+                        <strong data-i18n="klp-clip2-t">02 // EXTRACTION VERS LA BANQUE</strong>
+                        <span data-i18n="klp-clip2-d">Les objets descendent le hall jusqu'à la zone de banque. La caméra de groupe garde tout le monde à l'écran sans pomper le zoom.</span>
+                    </figcaption>
+                </figure>
+                <figure class="klp-clip-card">
+                    <video src="assets/kleptoplasm/clip_jumpscare.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/clip_jumpscare.jpg" aria-label="Kleptoplasm — jumpscare sur un habitant"></video>
+                    <figcaption>
+                        <strong data-i18n="klp-clip3-t">03 // JUMPSCARE</strong>
+                        <span data-i18n="klp-clip3-d">Le fantôme charge son jumpscare, grossit et fond sur l'habitant, qui passe par la surprise puis la fuite. Recharge et brume teintées à la couleur du joueur.</span>
+                    </figcaption>
+                </figure>
+                <figure class="klp-clip-card">
+                    <video src="assets/kleptoplasm/clip_capture.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/clip_capture.jpg" aria-label="Kleptoplasm — capture à la lampe torche et réanimation"></video>
+                    <figcaption>
+                        <strong data-i18n="klp-clip4-t">04 // CAPTURE &amp; RÉANIMATION</strong>
+                        <span data-i18n="klp-clip4-d">Sous la lampe torche, la vie du fantôme fond. À zéro, il devient une flaque d'ectoplasme qui rampe et appelle à l'aide jusqu'à ce qu'un coéquipier le relève.</span>
+                    </figcaption>
+                </figure>
+                <figure class="klp-clip-card klp-clip-card--wide">
+                    <video src="assets/kleptoplasm/clip_results.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/kleptoplasm/clip_results.jpg" aria-label="Kleptoplasm — écran de résultats"></video>
+                    <figcaption>
+                        <strong data-i18n="klp-clip5-t">05 // ÉCRAN DE FIN : SCORE, MÉDAILLES &amp; TITRES</strong>
+                        <span data-i18n="klp-clip5-d">Le total s'égrène sur une pierre tombale, les médailles se remplissent selon les paliers, chaque joueur reçoit un titre selon ce qu'il a fait (Cash King, Nightmare, Clumsy, Guardian Angel…) et le meilleur score gagne la couronne.</span>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- POSSESSION ARCHITECTURE -->
+        <section class="feature-row project-section">
+            <div class="feature-text">
+                <span class="module-badge">GDSCRIPT // ARCHITECTURE</span>
+                <h3 class="section-title" data-i18n="klp-archi-title">POSSESSION : TOUS LES OBJETS SONT PHYSIQUES</h3>
+                <ul class="spec-list">
+                    <li data-i18n="klp-archi-1"><strong>> Un contrôleur, un contrat</strong>
+                        Tous les objets possédables sont des <code>RigidBody3D</code> conduits par un seul
+                        <code>PhysicsObjectController</code> (Jolt Physics), avec deux modes de conduite :
+                        <code>PROP_DRIVE</code>, où l'objet s'oriente vers le stick et reste debout grâce à des ressorts
+                        correcteurs, et <code>SPHERE_ROLL</code> pour ce qui roule (ballon, globe).</li>
+                    <li data-i18n="klp-archi-2"><strong>> Features en composants</strong>
+                        Chaque feature du GDPP est un composant qu'on ajoute en enfant de l'objet et qu'on peut cumuler :
+                        cassable, dégradation progressive, objet articulé (la corde de saucisses), multi-possession,
+                        lumineux, aura de peur, glissant (le savon), retour à sa place, ressenti des chocs.</li>
+                    <li data-i18n="klp-archi-3"><strong>> Données et catalogue d'éditeur</strong>
+                        Prix, poids, vitesse et taille vivent dans des fiches <code>Resource</code> (48 fiches).
+                        Un plugin d'éditeur maison, le <em>Possessable Catalog</em>, permet aux game designers de glisser
+                        un objet dans la scène avec sa fiche déjà branchée.</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+<pre class="console-panel"><span class="c-dim">// UN OBJET POSSÉDABLE (KLEPTOPLASM — GODOT 4.7)</span>
+<span class="c-accent">Vase</span> <span class="c-dim">: PhysicsObjectController (RigidBody3D)</span>
+├── item_data       <span class="c-dim">vase.tres · prix, poids, taille</span>
+├── <span class="c-accent-2">BreakableComponent</span>      <span class="c-dim">choc fort → 2 morceaux + VFX</span>
+├── <span class="c-accent-2">MovementLeanComponent</span>   <span class="c-dim">penche dans les virages</span>
+├── <span class="c-accent-2">NoiseComponent</span>          <span class="c-dim">casse = bruit qui alerte</span>
+└── <span class="c-dim">ajoutés par PossessableSetup :</span>
+    Interactable · ImpactFeel · MoveParticles · SpawnReturn
+
+<span class="c-ok">[X maintenu]</span> fantôme → objet · liseré + Fresnel à sa couleur
+<span class="c-ok">[zone de banque]</span> quitter l'objet → encaissé · +$ au score</pre>
+            </div>
+        </section>
+
+        <!-- SYSTEMS -->
+        <section class="project-section">
+            <span class="module-badge">SYSTEMS // FEEL, UI &amp; TOOLS</span>
+            <h3 class="section-title" data-i18n="klp-sys-title">CE QUE J'AI CONSTRUIT</h3>
+            <div class="card-grid">
+                <div class="sys-card">
+                    <span class="sys-tag">GroupCameraFocus</span>
+                    <h4 data-i18n="klp-sys1-t">CAMÉRA DE GROUPE</h4>
+                    <p data-i18n="klp-sys1-d">Une seule caméra pour 4 joueurs : recul par paliers (sans zoom qui pompe), zone morte, anticipation propre à chaque fantôme, respect des limites de la carte, et bulles en <code>SubViewport</code> pour les joueurs hors cadre, désactivables dans les options.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">BankingZone</span>
+                    <h4 data-i18n="klp-sys2-t">BANQUE &amp; BOUCLE DE SCORE</h4>
+                    <p data-i18n="klp-sys2-d">On encaisse en quittant l'objet dans la zone, limitée à 10 objets : elle vibre avant de se fermer et redirige vers l'autre banque. Cordon VIP à quatre plots, objets de collection, chrono avec annonces par minute, médailles et meilleur score sauvegardé.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">GAME FEEL // VFX</span>
+                    <h4 data-i18n="klp-sys3-t">GAME FEEL &amp; EFFETS</h4>
+                    <p data-i18n="klp-sys3-d">Ressenti des chocs selon le poids, secousse caméra, onde sonore du bruit, traversée des murs, volutes et lueur des fantômes, Fresnel sur la cible visée, poussière aux pas des meubles, flaque d'ectoplasme qui rampe et appel à l'aide.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">SHADERS // AMBIANCE</span>
+                    <h4 data-i18n="klp-sys4-t">RENDU &amp; AMBIANCE DE NUIT</h4>
+                    <p data-i18n="klp-sys4-d">Avec les game artists : shader stylisé des objets, médailles métalliques, ambiance lumineuse de nuit, flammes de bougies qui vacillent, et une brume de bord de carte en six couches (bruit et SDF) qui enveloppe le décor extérieur.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">UI // HUB</span>
+                    <h4 data-i18n="klp-sys5-t">MENUS, HUD &amp; HUB</h4>
+                    <p data-i18n="klp-sys5-d">Menu principal animé, options et accessibilité réglables par manette, chargement asynchrone des niveaux et transitions, HUD à portraits, écran de fin. Hub jouable : tombes pour choisir son skin, portails avec aperçu et record des niveaux, bowling physique.</p>
+                </div>
+                <div class="sys-card">
+                    <span class="sys-tag">TOOLS // BALANCE</span>
+                    <h4 data-i18n="klp-sys6-t">SIMULATEUR &amp; OUTILLAGE</h4>
+                    <p data-i18n="klp-sys6-d">Un simulateur joue 2 000 parties par nombre de joueurs et propose les paliers de médailles (bronze pour 80 % des parties, argent 50 %, or 15 %) et la rentabilité de chaque objet. Une interface en ligne de commande lance les tests, les scènes et le lint sans ouvrir l'éditeur.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREENSHOT GALLERY -->
+        <section class="project-section">
+            <span class="module-badge">GALERIE // CAPTURES IN-GAME</span>
+            <h3 class="section-title" data-i18n="klp-gallery-title">CAPTURES DU JEU</h3>
+            <p class="lead" data-i18n="klp-gallery-desc">Cliquez sur une capture pour l'agrandir.</p>
+            <div class="klp-gallery">
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/01_main_menu.jpg" alt="Menu principal de Kleptoplasm" loading="lazy">
+                    <figcaption data-i18n="klp-cap-1">01 // MENU PRINCIPAL</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/07_hub.jpg" alt="Hub : tombes de sélection des skins et portails des niveaux" loading="lazy">
+                    <figcaption data-i18n="klp-cap-2">02 // HUB — SKINS &amp; PORTAILS</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/02_countdown.jpg" alt="Décompte de départ dans la zone de banque" loading="lazy">
+                    <figcaption data-i18n="klp-cap-3">03 // DÉCOMPTE DE DÉPART</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/03_ghosts_music_room.jpg" alt="Quatre fantômes dans la salle de musique" loading="lazy">
+                    <figcaption data-i18n="klp-cap-4">04 // INFILTRATION DE LA SALLE DE MUSIQUE</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/04_possession.jpg" alt="Objets possédés par les fantômes" loading="lazy">
+                    <figcaption data-i18n="klp-cap-5">05 // POSSESSION &amp; HABITANT INTRIGUÉ</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/05_jumpscare.jpg" alt="Jumpscare d'un fantôme sur un habitant" loading="lazy">
+                    <figcaption data-i18n="klp-cap-6">06 // JUMPSCARE</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/06_flashlight_capture.jpg" alt="Fantôme capturé par la lampe torche d'un habitant" loading="lazy">
+                    <figcaption data-i18n="klp-cap-7">07 // CAPTURE À LA LAMPE TORCHE</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/08_results.jpg" alt="Écran de résultats : score, médailles et titres" loading="lazy">
+                    <figcaption data-i18n="klp-cap-8">08 // RÉSULTATS, MÉDAILLES &amp; TITRES</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/09_level_1.jpg" alt="Vue d'ensemble du niveau 1" loading="lazy">
+                    <figcaption data-i18n="klp-cap-9">09 // NIVEAU 1 — VUE D'ENSEMBLE</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/10_level_2.jpg" alt="Vue d'ensemble du niveau 2" loading="lazy">
+                    <figcaption data-i18n="klp-cap-10">10 // NIVEAU 2 — VUE D'ENSEMBLE</figcaption>
+                </figure>
+                <figure class="klp-shot">
+                    <img src="assets/kleptoplasm/11_level_3.jpg" alt="Vue d'ensemble du niveau 3" loading="lazy">
+                    <figcaption data-i18n="klp-cap-11">11 // NIVEAU 3 — VUE D'ENSEMBLE</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- BACK CTA -->
+        <section class="project-section">
+            <div class="project-cta">
+                <a href="index.html#projects" class="btn hologram-btn">
+                    <span class="btn-content" data-i18n="nav-database">RETOUR BDD</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LIGHTBOX -->
+    <div class="klp-lightbox" id="klp-lightbox" role="dialog" aria-modal="true" aria-label="Capture agrandie">
+        <img src="" alt="">
+        <p></p>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="transmission-panel project-footer">
+        <p>END OF TRANSMISSION // KLEPTOPLASM</p>
+        <a href="index.html#projects" class="hologram-link" data-i18n="nav-back">[ RETOUR À LA BASE ]</a>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/background.js"></script>
+    <script>
+        (function () {
+            const lb = document.getElementById('klp-lightbox');
+            if (!lb) return;
+            const lbImg = lb.querySelector('img');
+            const lbCap = lb.querySelector('p');
+            document.querySelectorAll('.klp-shot').forEach(fig => {
+                fig.addEventListener('click', () => {
+                    const img = fig.querySelector('img');
+                    const cap = fig.querySelector('figcaption');
+                    lbImg.src = img.src;
+                    lbImg.alt = img.alt;
+                    lbCap.textContent = cap ? cap.textContent : '';
+                    lb.classList.add('is-open');
+                });
+            });
+            lb.addEventListener('click', () => lb.classList.remove('is-open'));
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') lb.classList.remove('is-open');
+            });
+        })();
+    </script>
+</body>
+
+</html>
